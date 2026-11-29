@@ -1,0 +1,133 @@
+@model AnimalDetailsModel
+@{
+    ViewData["Title"] = Model.Name;
+    string ageText = DisplayNames.AgeText(Model.AgeInYears)
+        + (Model.AgeInYears is not null && Model.IsBirthDateApproximate ? " (приблизително)" : "");
+}
+
+<nav aria-label="Навигация" class="mb-3">
+    <a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Към каталога</a>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-7 reveal">
+        @if (Model.ImageUrls.Count == 0)
+        {
+            <div class="animal-gallery-placeholder rounded-4" aria-hidden="true">
+                <i class="bi bi-heart"></i>
+            </div>
+        }
+        else
+        {
+            <div id="animalGallery" class="carousel slide carousel-fade rounded-4 overflow-hidden animal-gallery">
+                <div class="carousel-inner">
+                    @for (int i = 0; i < Model.ImageUrls.Count; i++)
+                    {
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <img src="@Model.ImageUrls[i]" class="d-block w-100" alt="Снимка @(i + 1) на @Model.Name" />
+                        </div>
+                    }
+                </div>
+                @if (Model.ImageUrls.Count > 1)
+                {
+                    <button class="carousel-control-prev" type="button" data-bs-target="#animalGallery" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Предишна снимка</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#animalGallery" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Следваща снимка</span>
+                    </button>
+                }
+            </div>
+
+            @if (Model.ImageUrls.Count > 1)
+            {
+                <div class="d-flex gap-2 mt-2 flex-wrap">
+                    @for (int i = 0; i < Model.ImageUrls.Count; i++)
+                    {
+                        <button type="button" class="gallery-thumb p-0 border-0 rounded-3 overflow-hidden"
+                                data-bs-target="#animalGallery" data-bs-slide-to="@i" aria-label="Покажи снимка @(i + 1)">
+                            <img src="@Model.ImageUrls[i]" alt="" />
+                        </button>
+                    }
+                </div>
+            }
+        }
+    </div>
+
+    <div class="col-lg-5 reveal reveal-delay">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="h2 fw-bold mb-0">@Model.Name</h1>
+            <span class="badge @(Model.Status == AnimalStatus.Available ? "text-bg-success" : "text-bg-warning")">
+                @Model.Status.ToDisplay()
+            </span>
+        </div>
+        <p class="text-muted">@Model.SpeciesName@(Model.BreedName is null ? "" : $" · {Model.BreedName}")</p>
+
+        <dl class="row facts mb-3">
+            <dt class="col-5">Пол</dt>
+            <dd class="col-7">@Model.Gender.ToDisplay()</dd>
+            <dt class="col-5">Възраст</dt>
+            <dd class="col-7">@ageText</dd>
+            <dt class="col-5">Размер</dt>
+            <dd class="col-7">@Model.Size.ToDisplay()</dd>
+            @if (!string.IsNullOrWhiteSpace(Model.Color))
+            {
+                <dt class="col-5">Цвят</dt>
+                <dd class="col-7">@Model.Color</dd>
+            }
+            <dt class="col-5">Ваксинирано</dt>
+            <dd class="col-7">@(Model.IsVaccinated ? "Да" : "Не")</dd>
+            <dt class="col-5">Кастрирано</dt>
+            <dd class="col-7">@(Model.IsNeutered ? "Да" : "Не")</dd>
+        </dl>
+
+        @if (Model.Traits.Count > 0)
+        {
+            <div class="d-flex flex-wrap gap-1 mb-3">
+                @foreach (var trait in Model.Traits)
+                {
+                    <span class="chip"><i class="bi bi-check2" aria-hidden="true"></i> @trait</span>
+                }
+            </div>
+        }
+
+        <div class="shelter-box p-3 rounded-4 mb-3">
+            <div class="fw-bold mb-1"><i class="bi bi-house-heart" aria-hidden="true"></i> @Model.Shelter.Name</div>
+            <div class="small text-muted">@Model.Shelter.Address, @Model.Shelter.City</div>
+            @if (!string.IsNullOrWhiteSpace(Model.Shelter.Phone))
+            {
+                <div class="small"><i class="bi bi-telephone" aria-hidden="true"></i> @Model.Shelter.Phone</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Shelter.Email))
+            {
+                <div class="small"><i class="bi bi-envelope" aria-hidden="true"></i> @Model.Shelter.Email</div>
+            }
+        </div>
+
+        @if (Model.Status == AnimalStatus.Available)
+        {
+            <p class="small text-muted mb-0">Онлайн заявката за осиновяване ще бъде достъпна скоро.</p>
+        }
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <section class="col-lg-7 reveal">
+        <h2 class="h5 fw-bold">За мен</h2>
+        <p class="pre-line">@Model.Description</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Habits))
+        {
+            <h2 class="h5 fw-bold mt-4">Навици</h2>
+            <p class="pre-line">@Model.Habits</p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.HealthInfo))
+        {
+            <h2 class="h5 fw-bold mt-4">Здраве</h2>
+            <p class="pre-line">@Model.HealthInfo</p>
+        }
+    </section>
+</div>

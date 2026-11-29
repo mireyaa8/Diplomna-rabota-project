@@ -67,6 +67,32 @@ public record AnimalCardModel(
     string City,
     AnimalStatus Status);
 
+/// <summary>Контактите на приюта, показани в профила на животното.</summary>
+public record ShelterContactModel(int Id, string Name, string Address, string City, string? Phone, string? Email);
+
+/// <summary>Пълният профил на едно животно.</summary>
+public record AnimalDetailsModel(
+    int Id,
+    string Name,
+    int SpeciesId,
+    string SpeciesName,
+    string? BreedName,
+    Gender Gender,
+    AnimalSize Size,
+    int? AgeInYears,
+    bool IsBirthDateApproximate,
+    string? Color,
+    string Description,
+    string? Habits,
+    string? HealthInfo,
+    bool IsVaccinated,
+    bool IsNeutered,
+    AnimalStatus Status,
+    DateTime CreatedOn,
+    IReadOnlyList<string> ImageUrls,
+    IReadOnlyList<string> Traits,
+    ShelterContactModel Shelter);
+
 /// <summary>Една страница от резултатите.</summary>
 public record PagedResult<T>(IReadOnlyList<T> Items, int TotalCount, int Page, int PageSize)
 {

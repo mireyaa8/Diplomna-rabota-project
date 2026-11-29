@@ -10,6 +10,9 @@ public interface IAnimalService
     Task<PagedResult<AnimalCardModel>> SearchAsync(AnimalQueryModel query, CancellationToken cancellationToken = default);
 
     Task<AnimalFilterOptions> GetFilterOptionsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Връща профила на животното или null, ако няма такова.</summary>
+    Task<AnimalDetailsModel?> GetDetailsAsync(int id, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -113,6 +116,77 @@ public class AnimalService : IAnimalService
             .ToListAsync(cancellationToken);
 
         return new AnimalFilterOptions(species, breeds, shelters, traits);
+    }
+
+    public async Task<AnimalDetailsModel?> GetDetailsAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var animal = await dbContext.Animals
+            .AsNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => new
+            {
+                a.Id,
+                a.Name,
+                a.SpeciesId,
+                SpeciesName = a.Species.Name,
+                BreedName = a.Breed != null ? a.Breed.Name : null,
+                a.Gender,
+                a.Size,
+                a.BirthDate,
+                a.IsBirthDateApproximate,
+                a.Color,
+                a.Description,
+                a.Habits,
+                a.HealthInfo,
+                a.IsVaccinated,
+                a.IsNeutered,
+                a.Status,
+                a.CreatedOn,
+                ImageUrls = a.Images
+                    .OrderByDescending(i => i.IsMain)
+                    .ThenBy(i => i.Id)
+                    .Select(i => i.Url)
+                    .ToList(),
+                Traits = a.Traits
+                    .OrderBy(t => t.PersonalityTraitId)
+                    .Select(t => t.PersonalityTrait.Name)
+                    .ToList(),
+                Shelter = new ShelterContactModel(
+                    a.Shelter.Id,
+                    a.Shelter.Name,
+                    a.Shelter.Address,
+                    a.Shelter.City,
+                    a.Shelter.Phone,
+                    a.Shelter.Email),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (animal is null)
+        {
+            return null;
+        }
+
+        return new AnimalDetailsModel(
+            animal.Id,
+            animal.Name,
+            animal.SpeciesId,
+            animal.SpeciesName,
+            animal.BreedName,
+            animal.Gender,
+            animal.Size,
+            AgeCalculator.GetAgeInYears(animal.BirthDate, Today),
+            animal.IsBirthDateApproximate,
+            animal.Color,
+            animal.Description,
+            animal.Habits,
+            animal.HealthInfo,
+            animal.IsVaccinated,
+            animal.IsNeutered,
+            animal.Status,
+            animal.CreatedOn,
+            animal.ImageUrls,
+            animal.Traits,
+            animal.Shelter);
     }
 
     private IQueryable<Animal> ApplyFilters(IQueryable<Animal> animals, AnimalQueryModel query)

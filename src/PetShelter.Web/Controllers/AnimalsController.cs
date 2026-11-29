@@ -28,4 +28,19 @@ public class AnimalsController : Controller
 
         return View(model);
     }
+
+    /// <summary>Профил на животно. Непознат номер → страница 404.</summary>
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+    {
+        var animal = await animalService.GetDetailsAsync(id, cancellationToken);
+
+        if (animal is null)
+        {
+            return NotFound();
+        }
+
+        return View(animal);
+    }
 }
