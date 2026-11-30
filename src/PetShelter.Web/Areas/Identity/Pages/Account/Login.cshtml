@@ -1,0 +1,45 @@
+@page
+@model PetShelter.Web.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="auth-card p-4 p-md-5 rounded-4 reveal">
+            <h1 class="h3 fw-bold mb-1">Вход</h1>
+            <p class="text-muted mb-4">Добре дошъл отново!</p>
+
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Email" class="form-label"></label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Password" class="form-label"></label>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
+                <div class="form-check mb-3">
+                    <input asp-for="Input.RememberMe" class="form-check-input" />
+                    <label asp-for="Input.RememberMe" class="form-check-label"></label>
+                </div>
+
+                <button type="submit" class="btn btn-accent w-100">Вход</button>
+            </form>
+
+            <p class="text-center mt-4 mb-0">
+                Нямаш профил?
+                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Регистрация</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @* Изричен път: иначе се взима скриптът на Identity, който очаква jQuery от неговото оформление. *@
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}
