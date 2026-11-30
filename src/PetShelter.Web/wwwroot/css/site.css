@@ -188,6 +188,13 @@ body {
     white-space: pre-line;
 }
 
+/* ---------- Вход и регистрация ---------- */
+.auth-card {
+    background: #fff;
+    border: 1px solid var(--card-border);
+    box-shadow: 0 12px 24px rgba(43, 37, 34, 0.06);
+}
+
 /* ---------- Анимация при превъртане (вж. site.js) ---------- */
 .reveal {
     opacity: 0;

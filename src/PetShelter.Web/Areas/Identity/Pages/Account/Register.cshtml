@@ -1,0 +1,60 @@
+@page
+@model PetShelter.Web.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Регистрация";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="auth-card p-4 p-md-5 rounded-4 reveal">
+            <h1 class="h3 fw-bold mb-1">Създай профил</h1>
+            <p class="text-muted mb-4">С профил можеш да подаваш заявки за осиновяване и сигнали.</p>
+
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.FirstName" class="form-label"></label>
+                        <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                        <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.LastName" class="form-label"></label>
+                        <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                        <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.Password" class="form-label"></label>
+                        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <p class="form-text mt-2">Поне 8 знака, с една главна буква и една цифра.</p>
+
+                <button type="submit" class="btn btn-accent w-100 mt-2">Регистрация</button>
+            </form>
+
+            <p class="text-center mt-4 mb-0">
+                Вече имаш профил?
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Вход</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @* Изричен път: иначе се взима скриптът на Identity, който очаква jQuery от неговото оформление. *@
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

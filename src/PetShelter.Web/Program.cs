@@ -32,6 +32,7 @@ builder.Services
         options.User.RequireUniqueEmail = true;
     })
     .AddRoles<IdentityRole>()
+    .AddErrorDescriber<BulgarianIdentityErrorDescriber>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 // Бисквитката за вход: само през HTTPS и недостъпна за JavaScript (защита срещу XSS).
