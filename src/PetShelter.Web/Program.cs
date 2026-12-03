@@ -53,6 +53,13 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
     options.MinimumSameSitePolicy = SameSiteMode.Lax;
 });
 
+// Съобщенията след запис („Промените са запазени“) се пазят в бисквитка за една заявка.
+// Тя е необходима за работата на сайта, затова не чака съгласие.
+builder.Services.Configure<CookieTempDataProviderOptions>(options =>
+{
+    options.Cookie.IsEssential = true;
+});
+
 // ---------- MVC ----------
 // AutoValidateAntiforgeryToken: всяка POST заявка се проверява срещу CSRF атаки.
 builder.Services.AddControllersWithViews(options =>
@@ -68,6 +75,7 @@ builder.Services.AddAccountRateLimiting(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IAnimalService, AnimalService>();
+builder.Services.AddScoped<IAnimalManagementService, AnimalManagementService>();
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.
 builder.Services.AddScoped<IAnimalImageAnalyzer, FakeAnimalImageAnalyzer>();

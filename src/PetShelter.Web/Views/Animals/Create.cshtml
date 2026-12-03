@@ -1,0 +1,20 @@
+@model AnimalFormViewModel
+@{
+    ViewData["Title"] = "Добавяне на животно";
+}
+
+<h1 class="h3 fw-bold mb-4">Добавяне на животно</h1>
+
+<form method="post" asp-action="Create" class="form-card p-4 rounded-4" novalidate>
+    <partial name="_AnimalForm" model="Model" />
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-accent">Добави</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/catalog.js" asp-append-version="true"></script>
+}

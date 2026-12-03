@@ -1,0 +1,135 @@
+@model AnimalFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Form.Name" class="form-label"></label>
+        <input asp-for="Form.Name" class="form-control" />
+        <span asp-validation-for="Form.Name" class="text-danger small"></span>
+    </div>
+
+    @if (Model.CanChooseShelter)
+    {
+        <div class="col-md-6">
+            <label asp-for="Form.ShelterId" class="form-label"></label>
+            <select asp-for="Form.ShelterId" class="form-select"
+                    asp-items="@(new SelectList(Model.Options.Shelters, nameof(SelectOption.Id), nameof(SelectOption.Name)))">
+                <option value="">Изберете приют</option>
+            </select>
+            <span asp-validation-for="Form.ShelterId" class="text-danger small"></span>
+        </div>
+    }
+
+    <div class="col-md-6">
+        <label asp-for="Form.SpeciesId" class="form-label"></label>
+        <select asp-for="Form.SpeciesId" class="form-select" data-species-select
+                asp-items="@(new SelectList(Model.Options.Species, nameof(SelectOption.Id), nameof(SelectOption.Name)))">
+            <option value="">Изберете вид</option>
+        </select>
+        <span asp-validation-for="Form.SpeciesId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Form.BreedId" class="form-label"></label>
+        <select asp-for="Form.BreedId" class="form-select" data-breed-select>
+            <option value="">Неизвестна</option>
+            @foreach (var breed in Model.Options.Breeds)
+            {
+                <option value="@breed.Id" data-species="@breed.ParentId" selected="@(Model.Form.BreedId == breed.Id)">@breed.Name</option>
+            }
+        </select>
+        <span asp-validation-for="Form.BreedId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="Form.Gender" class="form-label"></label>
+        <select asp-for="Form.Gender" class="form-select">
+            @foreach (var gender in Enum.GetValues<Gender>())
+            {
+                <option value="@gender">@gender.ToDisplay()</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="Form.Size" class="form-label"></label>
+        <select asp-for="Form.Size" class="form-select">
+            @foreach (var size in Enum.GetValues<AnimalSize>())
+            {
+                <option value="@size">@size.ToDisplay()</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="Form.BirthDate" class="form-label"></label>
+        <input asp-for="Form.BirthDate" class="form-control" type="date" />
+        <span asp-validation-for="Form.BirthDate" class="text-danger small"></span>
+        <div class="form-check mt-1">
+            <input asp-for="Form.IsBirthDateApproximate" class="form-check-input" />
+            <label asp-for="Form.IsBirthDateApproximate" class="form-check-label small"></label>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="Form.Color" class="form-label"></label>
+        <input asp-for="Form.Color" class="form-control" />
+        <span asp-validation-for="Form.Color" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Form.Description" class="form-label"></label>
+        <textarea asp-for="Form.Description" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Form.Description" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Form.Habits" class="form-label"></label>
+        <textarea asp-for="Form.Habits" class="form-control" rows="3"
+                  placeholder="Режим, разходки, храна, поведение у дома"></textarea>
+        <span asp-validation-for="Form.Habits" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Form.HealthInfo" class="form-label"></label>
+        <textarea asp-for="Form.HealthInfo" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Form.HealthInfo" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <div class="form-check">
+            <input asp-for="Form.IsVaccinated" class="form-check-input" />
+            <label asp-for="Form.IsVaccinated" class="form-check-label"></label>
+        </div>
+        <div class="form-check">
+            <input asp-for="Form.IsNeutered" class="form-check-input" />
+            <label asp-for="Form.IsNeutered" class="form-check-label"></label>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Form.Status" class="form-label"></label>
+        <select asp-for="Form.Status" class="form-select">
+            @foreach (var status in Enum.GetValues<AnimalStatus>())
+            {
+                <option value="@status">@status.ToDisplay()</option>
+            }
+        </select>
+    </div>
+
+    <fieldset class="col-12">
+        <legend class="form-label fs-6">Черти на характера</legend>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3">
+            @foreach (var trait in Model.Options.Traits)
+            {
+                <div class="col form-check ps-5">
+                    <input class="form-check-input" type="checkbox" name="Form.TraitIds" value="@trait.Id"
+                           id="trait-@trait.Id" checked="@Model.Form.TraitIds.Contains(trait.Id)" />
+                    <label class="form-check-label" for="trait-@trait.Id">@trait.Name</label>
+                </div>
+            }
+        </div>
+        <span asp-validation-for="Form.TraitIds" class="text-danger small"></span>
+    </fieldset>
+</div>

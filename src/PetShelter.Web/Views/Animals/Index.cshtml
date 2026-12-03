@@ -22,6 +22,10 @@
         <h1 class="h3 fw-bold mb-1">Животни за осиновяване</h1>
         <p class="text-muted mb-0">Намерени: @result.TotalCount</p>
     </div>
+    @if (User.IsInRole(RoleNames.ShelterStaff) || User.IsInRole(RoleNames.Administrator))
+    {
+        <a class="btn btn-accent" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Добави животно</a>
+    }
 </div>
 
 <div class="row g-4">
@@ -34,7 +38,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="SpeciesId">Вид</label>
-                <select class="form-select" id="SpeciesId" name="SpeciesId">
+                <select class="form-select" id="SpeciesId" name="SpeciesId" data-species-select>
                     <option value="">Всички</option>
                     @foreach (var species in Model.Options.Species)
                     {
@@ -45,7 +49,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="BreedId">Порода</label>
-                <select class="form-select" id="BreedId" name="BreedId">
+                <select class="form-select" id="BreedId" name="BreedId" data-breed-select>
                     <option value="">Всички</option>
                     @foreach (var breed in Model.Options.Breeds)
                     {

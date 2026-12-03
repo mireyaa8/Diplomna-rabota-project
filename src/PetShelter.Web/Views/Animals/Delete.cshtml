@@ -1,0 +1,22 @@
+@model AnimalDetailsModel
+@{
+    ViewData["Title"] = $"Премахване – {Model.Name}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="form-card p-4 rounded-4 text-center">
+            <i class="bi bi-exclamation-triangle text-warning fs-1" aria-hidden="true"></i>
+            <h1 class="h4 fw-bold mt-2">Да премахна ли @Model.Name от каталога?</h1>
+            <p class="text-muted">
+                Животното няма да се показва повече на сайта. Записът остава в базата,
+                за да се запази историята на заявките.
+            </p>
+
+            <form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="d-flex justify-content-center gap-2">
+                <button type="submit" class="btn btn-danger">Премахни</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Отказ</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,10 +1,10 @@
-// Каталог: показва само породите на избрания вид.
+// Каталог и форма за животно: показва само породите на избрания вид.
 
 (function () {
     'use strict';
 
-    const speciesSelect = document.getElementById('SpeciesId');
-    const breedSelect = document.getElementById('BreedId');
+    const speciesSelect = document.querySelector('[data-species-select]');
+    const breedSelect = document.querySelector('[data-breed-select]');
 
     if (!speciesSelect || !breedSelect) {
         return;
@@ -15,7 +15,7 @@
 
         Array.from(breedSelect.options).forEach((option) => {
             if (!option.value) {
-                return; // „Всички“ остава винаги видимо
+                return; // празната стойност („Всички“ / „Неизвестна“) остава винаги видима
             }
 
             const matches = !speciesId || option.dataset.species === speciesId;

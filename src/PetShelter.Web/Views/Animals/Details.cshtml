@@ -110,6 +110,18 @@
         {
             <p class="small text-muted mb-0">Онлайн заявката за осиновяване ще бъде достъпна скоро.</p>
         }
+
+        @if (ViewData["CanManage"] is true)
+        {
+            <div class="d-flex gap-2 mt-3">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> Редактирай
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash" aria-hidden="true"></i> Премахни
+                </a>
+            </div>
+        }
     </div>
 </div>
 
