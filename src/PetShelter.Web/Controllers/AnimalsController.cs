@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using PetShelter.Data.Common;
 using PetShelter.Data.Entities;
 using PetShelter.Services.Animals;
+using PetShelter.Services.Images;
 using PetShelter.Web.Models.Animals;
 
 namespace PetShelter.Web.Controllers;
@@ -14,15 +15,18 @@ public class AnimalsController : Controller
 
     private readonly IAnimalService animalService;
     private readonly IAnimalManagementService managementService;
+    private readonly IImageStorage imageStorage;
     private readonly UserManager<ApplicationUser> userManager;
 
     public AnimalsController(
         IAnimalService animalService,
         IAnimalManagementService managementService,
+        IImageStorage imageStorage,
         UserManager<ApplicationUser> userManager)
     {
         this.animalService = animalService;
         this.managementService = managementService;
+        this.imageStorage = imageStorage;
         this.userManager = userManager;
     }
 
@@ -131,6 +135,7 @@ public class AnimalsController : Controller
         {
             Form = form,
             AnimalId = id,
+            Images = await managementService.GetImagesAsync(id, cancellationToken),
             Options = await animalService.GetFilterOptionsAsync(cancellationToken),
         };
 
@@ -160,6 +165,7 @@ public class AnimalsController : Controller
         if (!ModelState.IsValid)
         {
             model.AnimalId = id;
+            model.Images = await managementService.GetImagesAsync(id, cancellationToken);
             model.Options = await animalService.GetFilterOptionsAsync(cancellationToken);
             return View(model);
         }
@@ -210,6 +216,116 @@ public class AnimalsController : Controller
 
         TempData["Success"] = "Животното беше премахнато от каталога.";
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Качване на една или няколко снимки. Всяка се проверява поотделно.</summary>
+    [Authorize(Roles = ManagerRoles)]
+    [HttpPost]
+    [RequestSizeLimit(60 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 60 * 1024 * 1024)]
+    public async Task<IActionResult> UploadImages(int id, List<IFormFile> files, CancellationToken cancellationToken)
+    {
+        int? shelterId = await managementService.GetShelterIdAsync(id, cancellationToken);
+
+        if (shelterId is null)
+        {
+            return NotFound();
+        }
+
+        if (!await CanManageShelterAsync(shelterId.Value))
+        {
+            return Forbid();
+        }
+
+        int existing = (await managementService.GetImagesAsync(id, cancellationToken)).Count;
+        var errors = new List<string>();
+        int uploaded = 0;
+
+        foreach (var file in files)
+        {
+            if (existing + uploaded >= AnimalManagementService.MaxImagesPerAnimal)
+            {
+                errors.Add($"Едно животно може да има най-много {AnimalManagementService.MaxImagesPerAnimal} снимки.");
+                break;
+            }
+
+            ImageValidationResult validation;
+            await using (var header = file.OpenReadStream())
+            {
+                validation = await ImageFileValidator.ValidateAsync(file.FileName, file.Length, header, cancellationToken);
+            }
+
+            if (!validation.IsValid)
+            {
+                errors.Add(validation.Error!);
+                continue;
+            }
+
+            await using var content = file.OpenReadStream();
+            string url = await imageStorage.SaveAsync(content, validation.Extension!, "animals", cancellationToken);
+            await managementService.AddImageAsync(id, url, cancellationToken);
+            uploaded++;
+        }
+
+        if (uploaded > 0)
+        {
+            TempData["Success"] = uploaded == 1 ? "Снимката е качена." : $"Качени са {uploaded} снимки.";
+        }
+
+        if (errors.Count > 0)
+        {
+            TempData["Error"] = string.Join(" ", errors.Distinct());
+        }
+        else if (files.Count == 0)
+        {
+            TempData["Error"] = "Изберете поне една снимка.";
+        }
+
+        return RedirectToAction(nameof(Edit), new { id });
+    }
+
+    [Authorize(Roles = ManagerRoles)]
+    [HttpPost]
+    public async Task<IActionResult> SetMainImage(int id, int imageId, CancellationToken cancellationToken)
+    {
+        int? shelterId = await managementService.GetShelterIdAsync(id, cancellationToken);
+
+        if (shelterId is null || !await CanManageShelterAsync(shelterId.Value))
+        {
+            return shelterId is null ? NotFound() : Forbid();
+        }
+
+        if (!await managementService.SetMainImageAsync(id, imageId, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        TempData["Success"] = "Основната снимка е сменена.";
+        return RedirectToAction(nameof(Edit), new { id });
+    }
+
+    [Authorize(Roles = ManagerRoles)]
+    [HttpPost]
+    public async Task<IActionResult> DeleteImage(int id, int imageId, CancellationToken cancellationToken)
+    {
+        int? shelterId = await managementService.GetShelterIdAsync(id, cancellationToken);
+
+        if (shelterId is null || !await CanManageShelterAsync(shelterId.Value))
+        {
+            return shelterId is null ? NotFound() : Forbid();
+        }
+
+        string? url = await managementService.DeleteImageAsync(id, imageId, cancellationToken);
+
+        if (url is null)
+        {
+            return NotFound();
+        }
+
+        imageStorage.Delete(url);
+
+        TempData["Success"] = "Снимката е изтрита.";
+        return RedirectToAction(nameof(Edit), new { id });
     }
 
     /// <summary>Дали текущият потребител е администратор и в кой приют работи.</summary>

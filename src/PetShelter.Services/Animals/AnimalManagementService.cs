@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PetShelter.Data;
 using PetShelter.Data.Entities;
+using PetShelter.Data.Enums;
 
 namespace PetShelter.Services.Animals;
 
@@ -24,11 +25,26 @@ public interface IAnimalManagementService
 
     /// <summary>Приютът на животното — нужен за проверката дали служителят има право да го променя.</summary>
     Task<int?> GetShelterIdAsync(int animalId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<AnimalImageModel>> GetImagesAsync(int animalId, CancellationToken cancellationToken = default);
+
+    /// <summary>Добавя снимка. Първата снимка на животното става основна.</summary>
+    Task AddImageAsync(int animalId, string url, CancellationToken cancellationToken = default);
+
+    Task<bool> SetMainImageAsync(int animalId, int imageId, CancellationToken cancellationToken = default);
+
+    /// <summary>Изтрива снимката и връща адреса ѝ (за изтриване на файла) или null, ако няма такава.</summary>
+    Task<string?> DeleteImageAsync(int animalId, int imageId, CancellationToken cancellationToken = default);
 }
+
+/// <summary>Снимка в списъка на страницата за редакция.</summary>
+public record AnimalImageModel(int Id, string Url, bool IsMain);
 
 /// <summary>Добавяне, редактиране и изтриване на животни от служителите на приютите.</summary>
 public class AnimalManagementService : IAnimalManagementService
 {
+    public const int MaxImagesPerAnimal = 10;
+
     private readonly ApplicationDbContext dbContext;
     private readonly TimeProvider timeProvider;
 
@@ -67,6 +83,15 @@ public class AnimalManagementService : IAnimalManagementService
             {
                 errors[nameof(AnimalFormModel.TraitIds)] = "Изберете черти от списъка.";
             }
+        }
+
+        if (model.PrimaryColor is null or AnimalColor.Unknown)
+        {
+            errors[nameof(AnimalFormModel.PrimaryColor)] = "Изберете основен цвят.";
+        }
+        else if (model.SecondaryColor == model.PrimaryColor)
+        {
+            errors[nameof(AnimalFormModel.SecondaryColor)] = "Допълнителният цвят трябва да е различен от основния.";
         }
 
         DateOnly today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
@@ -112,7 +137,8 @@ public class AnimalManagementService : IAnimalManagementService
                 Size = a.Size,
                 BirthDate = a.BirthDate,
                 IsBirthDateApproximate = a.IsBirthDateApproximate,
-                Color = a.Color,
+                PrimaryColor = a.PrimaryColor == AnimalColor.Unknown ? null : a.PrimaryColor,
+                SecondaryColor = a.SecondaryColor,
                 Description = a.Description,
                 Habits = a.Habits,
                 HealthInfo = a.HealthInfo,
@@ -161,6 +187,80 @@ public class AnimalManagementService : IAnimalManagementService
             .Select(a => (int?)a.ShelterId)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<AnimalImageModel>> GetImagesAsync(int animalId, CancellationToken cancellationToken = default)
+        => await dbContext.AnimalImages
+            .AsNoTracking()
+            .Where(i => i.AnimalId == animalId)
+            .OrderByDescending(i => i.IsMain)
+            .ThenBy(i => i.Id)
+            .Select(i => new AnimalImageModel(i.Id, i.Url, i.IsMain))
+            .ToListAsync(cancellationToken);
+
+    public async Task AddImageAsync(int animalId, string url, CancellationToken cancellationToken = default)
+    {
+        bool hasImages = await dbContext.AnimalImages.AnyAsync(i => i.AnimalId == animalId, cancellationToken);
+
+        dbContext.AnimalImages.Add(new AnimalImage
+        {
+            AnimalId = animalId,
+            Url = url,
+            IsMain = !hasImages,
+        });
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> SetMainImageAsync(int animalId, int imageId, CancellationToken cancellationToken = default)
+    {
+        var images = await dbContext.AnimalImages
+            .Where(i => i.AnimalId == animalId)
+            .ToListAsync(cancellationToken);
+
+        if (images.All(i => i.Id != imageId))
+        {
+            return false;
+        }
+
+        // Точно една основна снимка.
+        foreach (var image in images)
+        {
+            image.IsMain = image.Id == imageId;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<string?> DeleteImageAsync(int animalId, int imageId, CancellationToken cancellationToken = default)
+    {
+        var image = await dbContext.AnimalImages
+            .FirstOrDefaultAsync(i => i.Id == imageId && i.AnimalId == animalId, cancellationToken);
+
+        if (image is null)
+        {
+            return null;
+        }
+
+        dbContext.AnimalImages.Remove(image);
+
+        // Ако махаме основната снимка, следващата става основна.
+        if (image.IsMain)
+        {
+            var next = await dbContext.AnimalImages
+                .Where(i => i.AnimalId == animalId && i.Id != imageId)
+                .OrderBy(i => i.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (next is not null)
+            {
+                next.IsMain = true;
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return image.Url;
+    }
+
     /// <summary>Копира стойностите от формата в обекта от базата.</summary>
     private static void Apply(AnimalFormModel model, Animal animal)
     {
@@ -171,7 +271,8 @@ public class AnimalManagementService : IAnimalManagementService
         animal.Size = model.Size;
         animal.BirthDate = model.BirthDate;
         animal.IsBirthDateApproximate = model.BirthDate is not null && model.IsBirthDateApproximate;
-        animal.Color = string.IsNullOrWhiteSpace(model.Color) ? null : model.Color.Trim();
+        animal.PrimaryColor = model.PrimaryColor ?? AnimalColor.Unknown;
+        animal.SecondaryColor = model.SecondaryColor is null or AnimalColor.Unknown ? null : model.SecondaryColor;
         animal.Description = model.Description.Trim();
         animal.Habits = string.IsNullOrWhiteSpace(model.Habits) ? null : model.Habits.Trim();
         animal.HealthInfo = string.IsNullOrWhiteSpace(model.HealthInfo) ? null : model.HealthInfo.Trim();

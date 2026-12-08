@@ -25,6 +25,47 @@ public static class DisplayNames
         _ => size.ToString(),
     };
 
+    public static string ToDisplay(this AnimalColor color) => color switch
+    {
+        AnimalColor.Black => "Черен",
+        AnimalColor.White => "Бял",
+        AnimalColor.Grey => "Сив",
+        AnimalColor.Brown => "Кафяв",
+        AnimalColor.Ginger => "Рижав",
+        AnimalColor.Golden => "Златист",
+        AnimalColor.Cream => "Кремав",
+        AnimalColor.Brindle => "Тигров",
+        AnimalColor.Tricolor => "Трицветен",
+        AnimalColor.Spotted => "Пъстър",
+        _ => "Неуточнен",
+    };
+
+    /// <summary>„Бял“ или „Бял с кафяво“ — основен и допълнителен цвят заедно.</summary>
+    public static string ColorText(AnimalColor primary, AnimalColor? secondary)
+        => secondary is null
+            ? primary.ToDisplay()
+            : $"{primary.ToDisplay()} с {SecondaryColorText(secondary.Value)}";
+
+    /// <summary>Допълнителният цвят е в среден род: „с черно“, „с бяло“.</summary>
+    private static string SecondaryColorText(AnimalColor color) => color switch
+    {
+        AnimalColor.Black => "черно",
+        AnimalColor.White => "бяло",
+        AnimalColor.Grey => "сиво",
+        AnimalColor.Brown => "кафяво",
+        AnimalColor.Ginger => "рижаво",
+        AnimalColor.Golden => "златисто",
+        AnimalColor.Cream => "кремаво",
+        AnimalColor.Brindle => "тигрово",
+        AnimalColor.Tricolor => "трицветно",
+        AnimalColor.Spotted => "пъстро",
+        _ => "неуточнен цвят",
+    };
+
+    /// <summary>Всички цветове без „Неуточнен“ — за падащите менюта.</summary>
+    public static IEnumerable<AnimalColor> SelectableColors
+        => Enum.GetValues<AnimalColor>().Where(c => c != AnimalColor.Unknown);
+
     public static string ToDisplay(this AnimalStatus status) => status switch
     {
         AnimalStatus.Available => "Търси дом",

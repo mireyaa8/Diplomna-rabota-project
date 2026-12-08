@@ -44,6 +44,25 @@ public class AnimalServiceSearchTests
     }
 
     [Fact]
+    public async Task Search_ByColor_MatchesPrimaryOrSecondaryColor()
+    {
+        await using var context = TestData.CreateContext();
+        var black = TestData.Animal("Черен");
+        black.PrimaryColor = AnimalColor.Black;
+        var whiteWithBlack = TestData.Animal("Бял с черни петна");
+        whiteWithBlack.PrimaryColor = AnimalColor.White;
+        whiteWithBlack.SecondaryColor = AnimalColor.Black;
+        var brown = TestData.Animal("Кафяв");
+        brown.PrimaryColor = AnimalColor.Brown;
+        context.Animals.AddRange(black, whiteWithBlack, brown);
+        await context.SaveChangesAsync();
+
+        var result = await CreateService(context).SearchAsync(new AnimalQueryModel { Color = AnimalColor.Black });
+
+        Assert.Equal(["Бял с черни петна", "Черен"], result.Items.Select(a => a.Name).Order());
+    }
+
+    [Fact]
     public async Task Search_BySizeAndGender_CombinesFilters()
     {
         await using var context = TestData.CreateContext();

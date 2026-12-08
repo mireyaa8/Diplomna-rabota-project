@@ -21,10 +21,49 @@ public class AnimalManagementServiceTests
         Gender = Gender.Male,
         Size = AnimalSize.Large,
         BirthDate = TestData.Today.AddYears(-3),
+        PrimaryColor = AnimalColor.White,
+        SecondaryColor = AnimalColor.Brown,
         Description = "Голямо и добро куче, което пази двора и обича деца.",
         Habits = "   ",
         TraitIds = [1, 4],
     };
+
+    [Fact]
+    public async Task Validate_MissingPrimaryColor_ReturnsError()
+    {
+        await using var context = TestData.CreateContext();
+        var form = ValidForm();
+        form.PrimaryColor = null;
+
+        var errors = await CreateService(context).ValidateAsync(form);
+
+        Assert.True(errors.ContainsKey(nameof(AnimalFormModel.PrimaryColor)));
+    }
+
+    [Fact]
+    public async Task Validate_SameSecondaryAndPrimaryColor_ReturnsError()
+    {
+        await using var context = TestData.CreateContext();
+        var form = ValidForm();
+        form.SecondaryColor = form.PrimaryColor;
+
+        var errors = await CreateService(context).ValidateAsync(form);
+
+        Assert.True(errors.ContainsKey(nameof(AnimalFormModel.SecondaryColor)));
+    }
+
+    [Fact]
+    public async Task Create_SavesPrimaryAndSecondaryColor()
+    {
+        await using var context = TestData.CreateContext();
+        var service = CreateService(context);
+
+        int id = await service.CreateAsync(ValidForm());
+        var form = await service.GetForEditAsync(id);
+
+        Assert.Equal(AnimalColor.White, form!.PrimaryColor);
+        Assert.Equal(AnimalColor.Brown, form.SecondaryColor);
+    }
 
     [Fact]
     public async Task Validate_ValidForm_ReturnsNoErrors()

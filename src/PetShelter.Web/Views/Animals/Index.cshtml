@@ -93,6 +93,17 @@
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="Color">Цвят</label>
+                <select class="form-select" id="Color" name="Color">
+                    <option value="">Всички</option>
+                    @foreach (var color in DisplayNames.SelectableColors)
+                    {
+                        <option value="@color" selected="@(query.Color == color)">@color.ToDisplay()</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label" for="ShelterId">Приют</label>
                 <select class="form-select" id="ShelterId" name="ShelterId">
                     <option value="">Всички</option>

@@ -17,7 +17,7 @@ namespace PetShelter.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -211,10 +211,6 @@ namespace PetShelter.Data.Migrations
                     b.Property<int?>("BreedId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Color")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
@@ -250,6 +246,12 @@ namespace PetShelter.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("PrimaryColor")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SecondaryColor")
+                        .HasColumnType("int");
 
                     b.Property<int>("ShelterId")
                         .HasColumnType("int");

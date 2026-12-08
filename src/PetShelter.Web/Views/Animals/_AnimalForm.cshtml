@@ -73,9 +73,28 @@
     </div>
 
     <div class="col-sm-6 col-md-3">
-        <label asp-for="Form.Color" class="form-label"></label>
-        <input asp-for="Form.Color" class="form-control" />
-        <span asp-validation-for="Form.Color" class="text-danger small"></span>
+        <label asp-for="Form.PrimaryColor" class="form-label"></label>
+        <select asp-for="Form.PrimaryColor" class="form-select">
+            <option value="">Изберете цвят</option>
+            @foreach (var color in DisplayNames.SelectableColors)
+            {
+                <option value="@color">@color.ToDisplay()</option>
+            }
+        </select>
+        <span asp-validation-for="Form.PrimaryColor" class="text-danger small"></span>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="Form.SecondaryColor" class="form-label"></label>
+        <select asp-for="Form.SecondaryColor" class="form-select">
+            <option value="">Няма</option>
+            @foreach (var color in DisplayNames.SelectableColors)
+            {
+                <option value="@color">@color.ToDisplay()</option>
+            }
+        </select>
+        <span asp-validation-for="Form.SecondaryColor" class="text-danger small"></span>
+        <div class="form-text">За шарени животни, напр. бяло с черни петна.</div>
     </div>
 
     <div class="col-12">

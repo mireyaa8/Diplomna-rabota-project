@@ -37,7 +37,6 @@ public static class DataConstants
     {
         public const int NameMinLength = 2;
         public const int NameMaxLength = 50;
-        public const int ColorMaxLength = 50;
         public const int DescriptionMinLength = 20;
         public const int DescriptionMaxLength = 4000;
         public const int HabitsMaxLength = 2000;

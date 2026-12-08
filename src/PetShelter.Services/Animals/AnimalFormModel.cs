@@ -39,9 +39,12 @@ public class AnimalFormModel
     [Display(Name = "Датата е приблизителна")]
     public bool IsBirthDateApproximate { get; set; } = true;
 
-    [StringLength(ColorMaxLength, ErrorMessage = "Цветът може да е до {1} знака.")]
-    [Display(Name = "Цвят")]
-    public string? Color { get; set; }
+    [Required(ErrorMessage = "Изберете основен цвят.")]
+    [Display(Name = "Основен цвят")]
+    public AnimalColor? PrimaryColor { get; set; }
+
+    [Display(Name = "Допълнителен цвят")]
+    public AnimalColor? SecondaryColor { get; set; }
 
     [Required(ErrorMessage = "Въведете описание.")]
     [StringLength(DescriptionMaxLength, MinimumLength = DescriptionMinLength, ErrorMessage = "Описанието трябва да е между {2} и {1} знака.")]

@@ -6,6 +6,7 @@ using PetShelter.Data.Entities;
 using PetShelter.Services.Admin;
 using PetShelter.Services.Ai;
 using PetShelter.Services.Animals;
+using PetShelter.Services.Images;
 using PetShelter.Services.Reports;
 using PetShelter.Web.Infrastructure;
 
@@ -76,6 +77,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IAnimalService, AnimalService>();
 builder.Services.AddScoped<IAnimalManagementService, AnimalManagementService>();
+builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.
 builder.Services.AddScoped<IAnimalImageAnalyzer, FakeAnimalImageAnalyzer>();

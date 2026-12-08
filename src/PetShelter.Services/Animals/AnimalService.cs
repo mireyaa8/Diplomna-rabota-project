@@ -134,7 +134,8 @@ public class AnimalService : IAnimalService
                 a.Size,
                 a.BirthDate,
                 a.IsBirthDateApproximate,
-                a.Color,
+                a.PrimaryColor,
+                a.SecondaryColor,
                 a.Description,
                 a.Habits,
                 a.HealthInfo,
@@ -176,7 +177,8 @@ public class AnimalService : IAnimalService
             animal.Size,
             AgeCalculator.GetAgeInYears(animal.BirthDate, Today),
             animal.IsBirthDateApproximate,
-            animal.Color,
+            animal.PrimaryColor,
+            animal.SecondaryColor,
             animal.Description,
             animal.Habits,
             animal.HealthInfo,
@@ -220,6 +222,12 @@ public class AnimalService : IAnimalService
         if (query.Size.HasValue)
         {
             animals = animals.Where(a => a.Size == query.Size);
+        }
+
+        if (query.Color.HasValue)
+        {
+            // Шарено куче „бяло с черни петна“ се намира и при търсене на бяло, и на черно.
+            animals = animals.Where(a => a.PrimaryColor == query.Color || a.SecondaryColor == query.Color);
         }
 
         if (query.Age.HasValue)

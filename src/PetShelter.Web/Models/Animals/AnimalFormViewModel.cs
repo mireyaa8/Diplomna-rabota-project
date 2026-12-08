@@ -17,6 +17,11 @@ public class AnimalFormViewModel
     [BindNever]
     public bool CanChooseShelter { get; set; }
 
+    /// <summary>Снимките на животното (само при редакция).</summary>
+    [BindNever]
+    [ValidateNever]
+    public IReadOnlyList<AnimalImageModel> Images { get; set; } = [];
+
     /// <summary>Попълва се от сървъра, не от формата.</summary>
     [BindNever]
     [ValidateNever]

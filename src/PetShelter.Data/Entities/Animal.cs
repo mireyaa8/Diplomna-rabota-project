@@ -38,8 +38,11 @@ public class Animal
 
     public bool IsBirthDateApproximate { get; set; } = true;
 
-    [MaxLength(ColorMaxLength)]
-    public string? Color { get; set; }
+    /// <summary>Основен цвят.</summary>
+    public AnimalColor PrimaryColor { get; set; } = AnimalColor.Unknown;
+
+    /// <summary>Допълнителен цвят (по избор) — за шарени животни, напр. бяло с черни петна.</summary>
+    public AnimalColor? SecondaryColor { get; set; }
 
     [Required]
     [MaxLength(DescriptionMaxLength)]

@@ -72,10 +72,10 @@
             <dd class="col-7">@ageText</dd>
             <dt class="col-5">Размер</dt>
             <dd class="col-7">@Model.Size.ToDisplay()</dd>
-            @if (!string.IsNullOrWhiteSpace(Model.Color))
+            @if (Model.PrimaryColor != AnimalColor.Unknown)
             {
                 <dt class="col-5">Цвят</dt>
-                <dd class="col-7">@Model.Color</dd>
+                <dd class="col-7">@DisplayNames.ColorText(Model.PrimaryColor, Model.SecondaryColor)</dd>
             }
             <dt class="col-5">Ваксинирано</dt>
             <dd class="col-7">@(Model.IsVaccinated ? "Да" : "Не")</dd>

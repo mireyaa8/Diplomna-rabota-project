@@ -45,6 +45,9 @@ public class AnimalQueryModel
 
     public AgeGroup? Age { get; set; }
 
+    /// <summary>Животното има този цвят като основен или като допълнителен.</summary>
+    public AnimalColor? Color { get; set; }
+
     /// <summary>Животното трябва да има всички избрани черти.</summary>
     public List<int> TraitIds { get; set; } = new();
 
@@ -81,7 +84,8 @@ public record AnimalDetailsModel(
     AnimalSize Size,
     int? AgeInYears,
     bool IsBirthDateApproximate,
-    string? Color,
+    AnimalColor PrimaryColor,
+    AnimalColor? SecondaryColor,
     string Description,
     string? Habits,
     string? HealthInfo,
