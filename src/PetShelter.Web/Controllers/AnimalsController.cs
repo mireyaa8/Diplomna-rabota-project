@@ -15,17 +15,20 @@ public class AnimalsController : Controller
 
     private readonly IAnimalService animalService;
     private readonly IAnimalManagementService managementService;
+    private readonly IFavoriteService favoriteService;
     private readonly IImageStorage imageStorage;
     private readonly UserManager<ApplicationUser> userManager;
 
     public AnimalsController(
         IAnimalService animalService,
         IAnimalManagementService managementService,
+        IFavoriteService favoriteService,
         IImageStorage imageStorage,
         UserManager<ApplicationUser> userManager)
     {
         this.animalService = animalService;
         this.managementService = managementService;
+        this.favoriteService = favoriteService;
         this.imageStorage = imageStorage;
         this.userManager = userManager;
     }
@@ -58,6 +61,11 @@ public class AnimalsController : Controller
         }
 
         ViewData["CanManage"] = await CanManageShelterAsync(animal.Shelter.Id);
+
+        string? userId = userManager.GetUserId(User);
+        ViewData["IsFavorite"] = userId is not null
+            && await favoriteService.IsFavoriteAsync(userId, id, cancellationToken);
+
         return View(animal);
     }
 

@@ -195,6 +195,23 @@ body {
     left: 0.4rem;
 }
 
+.favorite-button {
+    font-size: 1.6rem;
+    color: var(--accent);
+    text-decoration: none;
+    transition: transform 0.2s ease;
+}
+
+.favorite-button:hover,
+.favorite-button:focus {
+    color: var(--accent-dark);
+    transform: scale(1.15);
+}
+
+.favorite-button.is-favorite i {
+    animation: heartbeat 1.2s ease-in-out 1;
+}
+
 .facts dt {
     font-weight: 400;
     color: #6c757d;

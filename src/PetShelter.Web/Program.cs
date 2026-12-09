@@ -77,6 +77,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IAnimalService, AnimalService>();
 builder.Services.AddScoped<IAnimalManagementService, AnimalManagementService>();
+builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.

@@ -47,9 +47,24 @@ public class AnimalService : IAnimalService
         int totalCount = await animals.CountAsync(cancellationToken);
         int page = Math.Max(1, query.Page);
 
+        var items = await ToCardsAsync(
+            animals.Skip((page - 1) * AnimalQueryModel.PageSize).Take(AnimalQueryModel.PageSize),
+            Today,
+            cancellationToken);
+
+        return new PagedResult<AnimalCardModel>(items, totalCount, page, AnimalQueryModel.PageSize);
+    }
+
+    /// <summary>
+    /// Превръща заявка за животни в карти за каталога. Използва се и от други услуги
+    /// (например любимите животни), за да изглеждат картите навсякъде еднакво.
+    /// </summary>
+    internal static async Task<List<AnimalCardModel>> ToCardsAsync(
+        IQueryable<Animal> animals,
+        DateOnly today,
+        CancellationToken cancellationToken)
+    {
         var rows = await animals
-            .Skip((page - 1) * AnimalQueryModel.PageSize)
-            .Take(AnimalQueryModel.PageSize)
             .Select(a => new
             {
                 a.Id,
@@ -71,7 +86,7 @@ public class AnimalService : IAnimalService
             .ToListAsync(cancellationToken);
 
         // Възрастта се пресмята след заявката, защото зависи от днешната дата.
-        var items = rows
+        return rows
             .Select(r => new AnimalCardModel(
                 r.Id,
                 r.Name,
@@ -79,14 +94,12 @@ public class AnimalService : IAnimalService
                 r.BreedName,
                 r.Gender,
                 r.Size,
-                AgeCalculator.GetAgeInYears(r.BirthDate, Today),
+                AgeCalculator.GetAgeInYears(r.BirthDate, today),
                 r.MainImageUrl,
                 r.ShelterName,
                 r.City,
                 r.Status))
             .ToList();
-
-        return new PagedResult<AnimalCardModel>(items, totalCount, page, AnimalQueryModel.PageSize);
     }
 
     public async Task<AnimalFilterOptions> GetFilterOptionsAsync(CancellationToken cancellationToken = default)
