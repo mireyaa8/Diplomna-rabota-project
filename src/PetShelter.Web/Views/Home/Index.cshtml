@@ -1,3 +1,4 @@
+@model IReadOnlyList<AnimalCardModel>
 @{
     ViewData["Title"] = "Начало";
 }
@@ -11,8 +12,12 @@
                 когато видиш бездомно животно. Ние ще уведомим най-близкия приют.
             </p>
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-accent btn-lg" href="#how-it-works">Как работи</a>
-                <a class="btn btn-outline-dark btn-lg" asp-area="Identity" asp-page="/Account/Register">Създай профил</a>
+                <a class="btn btn-accent btn-lg" asp-controller="Animals" asp-action="Index">Разгледай животните</a>
+                <a class="btn btn-outline-dark btn-lg" href="#how-it-works">Как работи</a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="btn btn-outline-dark btn-lg" asp-area="Identity" asp-page="/Account/Register">Създай профил</a>
+                }
             </div>
         </div>
         <div class="col-lg-5 text-center reveal reveal-delay">
@@ -20,6 +25,24 @@
         </div>
     </div>
 </section>
+
+@if (Model.Count > 0)
+{
+    <section class="mb-5" aria-labelledby="latestTitle">
+        <div class="d-flex justify-content-between align-items-end mb-4 reveal">
+            <h2 id="latestTitle" class="h3 fw-bold mb-0">Търсят дом</h2>
+            <a asp-controller="Animals" asp-action="Index" class="text-decoration-none">Виж всички <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+            @foreach (var animal in Model)
+            {
+                <div class="col reveal">
+                    <partial name="~/Views/Animals/_AnimalCard.cshtml" model="animal" />
+                </div>
+            }
+        </div>
+    </section>
+}
 
 <section id="how-it-works" class="mb-5">
     <h2 class="h3 fw-bold mb-4 reveal">Как работи платформата</h2>

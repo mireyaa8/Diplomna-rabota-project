@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PetShelter.Services.Animals;
 using PetShelter.Web.Models;
 
 namespace PetShelter.Web.Controllers;
@@ -8,7 +9,18 @@ namespace PetShelter.Web.Controllers;
 [AllowAnonymous]
 public class HomeController : Controller
 {
-    public IActionResult Index() => View();
+    private const int LatestAnimalsCount = 3;
+
+    private readonly IAnimalService animalService;
+
+    public HomeController(IAnimalService animalService)
+    {
+        this.animalService = animalService;
+    }
+
+    /// <summary>Началната страница показва и последно добавените животни.</summary>
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+        => View(await animalService.GetLatestAsync(LatestAnimalsCount, cancellationToken));
 
     public IActionResult Privacy() => View();
 

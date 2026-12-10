@@ -183,6 +183,23 @@ public class AnimalServiceSearchTests
     }
 
     [Fact]
+    public async Task GetLatest_ReturnsNewestAvailableOnly()
+    {
+        await using var context = TestData.CreateContext();
+        context.Animals.AddRange(
+            TestData.Animal("Старо", createdOn: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)),
+            TestData.Animal("Ново", createdOn: new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc)),
+            TestData.Animal("Най-ново, но резервирано", status: AnimalStatus.Reserved,
+                createdOn: new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc)),
+            TestData.Animal("Средно", createdOn: new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc)));
+        await context.SaveChangesAsync();
+
+        var latest = await CreateService(context).GetLatestAsync(2);
+
+        Assert.Equal(["Ново", "Средно"], latest.Select(a => a.Name));
+    }
+
+    [Fact]
     public async Task GetFilterOptions_ReturnsSeededLookups()
     {
         await using var context = TestData.CreateContext();

@@ -13,6 +13,9 @@ public interface IAnimalService
 
     /// <summary>Връща профила на животното или null, ако няма такова.</summary>
     Task<AnimalDetailsModel?> GetDetailsAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>Последно добавените животни, които още търсят дом — за началната страница.</summary>
+    Task<IReadOnlyList<AnimalCardModel>> GetLatestAsync(int count, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -53,6 +56,18 @@ public class AnimalService : IAnimalService
             cancellationToken);
 
         return new PagedResult<AnimalCardModel>(items, totalCount, page, AnimalQueryModel.PageSize);
+    }
+
+    public async Task<IReadOnlyList<AnimalCardModel>> GetLatestAsync(int count, CancellationToken cancellationToken = default)
+    {
+        var animals = dbContext.Animals
+            .AsNoTracking()
+            .Where(a => a.Status == AnimalStatus.Available)
+            .OrderByDescending(a => a.CreatedOn)
+            .ThenByDescending(a => a.Id)
+            .Take(count);
+
+        return await ToCardsAsync(animals, Today, cancellationToken);
     }
 
     /// <summary>
