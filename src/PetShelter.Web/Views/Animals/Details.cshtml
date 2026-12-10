@@ -1,8 +1,8 @@
 @model AnimalDetailsModel
 @{
     ViewData["Title"] = Model.Name;
-    string ageText = DisplayNames.AgeText(Model.AgeInYears)
-        + (Model.AgeInYears is not null && Model.IsBirthDateApproximate ? " (приблизително)" : "");
+    bool hasAge = Model.AgeInYears is not null;
+    bool isEstimated = hasAge && Model.IsBirthDateApproximate;
 }
 
 <nav aria-label="Навигация" class="mb-3">
@@ -78,11 +78,22 @@
         </div>
         <p class="text-muted">@Model.SpeciesName@(Model.BreedName is null ? "" : $" · {Model.BreedName}")</p>
 
+        @* Възрастта е на видно място: това е едно от първите неща, които осиновителят пита. *@
+        <div class="age-box rounded-4 p-3 mb-3 d-flex align-items-center gap-3">
+            <i class="bi bi-calendar-heart fs-2 text-accent" aria-hidden="true"></i>
+            <div>
+                <div class="small text-muted">@(isEstimated ? "Предполагаема възраст" : "Възраст")</div>
+                <div class="fs-5 fw-bold">@DisplayNames.AgeLongText(Model.AgeInYears, Model.AgeMonths, isEstimated)</div>
+                @if (isEstimated)
+                {
+                    <div class="small text-muted">по оценка на ветеринар при приемането в приюта</div>
+                }
+            </div>
+        </div>
+
         <dl class="row facts mb-3">
             <dt class="col-5">Пол</dt>
             <dd class="col-7">@Model.Gender.ToDisplay()</dd>
-            <dt class="col-5">Възраст</dt>
-            <dd class="col-7">@ageText</dd>
             <dt class="col-5">Размер</dt>
             <dd class="col-7">@Model.Size.ToDisplay()</dd>
             @if (Model.PrimaryColor != AnimalColor.Unknown)

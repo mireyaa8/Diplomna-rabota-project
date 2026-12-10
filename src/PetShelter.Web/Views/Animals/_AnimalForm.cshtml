@@ -62,15 +62,46 @@
         </select>
     </div>
 
-    <div class="col-sm-6 col-md-3">
-        <label asp-for="Form.BirthDate" class="form-label"></label>
-        <input asp-for="Form.BirthDate" class="form-control" type="date" />
-        <span asp-validation-for="Form.BirthDate" class="text-danger small"></span>
-        <div class="form-check mt-1">
-            <input asp-for="Form.IsBirthDateApproximate" class="form-check-input" />
-            <label asp-for="Form.IsBirthDateApproximate" class="form-check-label small"></label>
+    <fieldset class="col-12 age-fieldset" data-age-fieldset>
+        <legend class="form-label fs-6">Възраст</legend>
+        <div class="d-flex flex-wrap gap-3 mb-2">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" asp-for="Form.AgeMode" value="@AgeInputMode.Estimated" id="ageEstimated" />
+                <label class="form-check-label" for="ageEstimated">Предполагаема (по преглед от ветеринар)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" asp-for="Form.AgeMode" value="@AgeInputMode.ExactDate" id="ageExact" />
+                <label class="form-check-label" for="ageExact">Точна дата на раждане</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" asp-for="Form.AgeMode" value="@AgeInputMode.Unknown" id="ageUnknown" />
+                <label class="form-check-label" for="ageUnknown">Неизвестна</label>
+            </div>
         </div>
-    </div>
+
+        <div class="row g-2" data-age-mode="@AgeInputMode.Estimated">
+            <div class="col-6 col-md-3">
+                <label asp-for="Form.EstimatedYears" class="form-label small"></label>
+                <input asp-for="Form.EstimatedYears" class="form-control" type="number" min="0" max="30" />
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Form.EstimatedMonths" class="form-label small"></label>
+                <input asp-for="Form.EstimatedMonths" class="form-control" type="number" min="0" max="11" />
+            </div>
+            <div class="col-12">
+                <span asp-validation-for="Form.EstimatedYears" class="text-danger small"></span>
+                <span asp-validation-for="Form.EstimatedMonths" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="row g-2" data-age-mode="@AgeInputMode.ExactDate">
+            <div class="col-md-3">
+                <label asp-for="Form.BirthDate" class="form-label small"></label>
+                <input asp-for="Form.BirthDate" class="form-control" type="date" />
+                <span asp-validation-for="Form.BirthDate" class="text-danger small"></span>
+            </div>
+        </div>
+    </fieldset>
 
     <div class="col-sm-6 col-md-3">
         <label asp-for="Form.PrimaryColor" class="form-label"></label>

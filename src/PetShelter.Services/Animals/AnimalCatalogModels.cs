@@ -68,7 +68,9 @@ public record AnimalCardModel(
     string? MainImageUrl,
     string ShelterName,
     string City,
-    AnimalStatus Status);
+    AnimalStatus Status,
+    int? AgeMonths = null,
+    bool IsAgeApproximate = false);
 
 /// <summary>Контактите на приюта, показани в профила на животното.</summary>
 public record ShelterContactModel(int Id, string Name, string Address, string City, string? Phone, string? Email);
@@ -83,6 +85,7 @@ public record AnimalDetailsModel(
     Gender Gender,
     AnimalSize Size,
     int? AgeInYears,
+    int? AgeMonths,
     bool IsBirthDateApproximate,
     AnimalColor PrimaryColor,
     AnimalColor? SecondaryColor,

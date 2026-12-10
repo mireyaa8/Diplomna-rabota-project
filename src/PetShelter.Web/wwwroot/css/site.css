@@ -217,6 +217,15 @@ body {
     color: #6c757d;
 }
 
+.age-box {
+    background: #fff;
+    border: 1px solid var(--card-border);
+}
+
+.age-fieldset [hidden] {
+    display: none !important;
+}
+
 .shelter-box {
     background: var(--accent-soft);
     border: 1px solid var(--card-border);

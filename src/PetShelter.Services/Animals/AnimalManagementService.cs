@@ -94,18 +94,46 @@ public class AnimalManagementService : IAnimalManagementService
             errors[nameof(AnimalFormModel.SecondaryColor)] = "Допълнителният цвят трябва да е различен от основния.";
         }
 
-        DateOnly today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        if (model.BirthDate > today)
-        {
-            errors[nameof(AnimalFormModel.BirthDate)] = "Датата на раждане не може да е в бъдещето.";
-        }
-        else if (model.BirthDate < today.AddYears(-40))
-        {
-            errors[nameof(AnimalFormModel.BirthDate)] = "Проверете датата на раждане.";
-        }
+        ValidateAge(model, errors);
 
         return errors;
     }
+
+    private void ValidateAge(AnimalFormModel model, Dictionary<string, string> errors)
+    {
+        switch (model.AgeMode)
+        {
+            case AgeInputMode.Estimated:
+                if (model.EstimatedYears is null && model.EstimatedMonths is null)
+                {
+                    errors[nameof(AnimalFormModel.EstimatedYears)] = "Въведете предполагаемата възраст (години и/или месеци).";
+                }
+                else if ((model.EstimatedYears ?? 0) == 0 && (model.EstimatedMonths ?? 0) == 0)
+                {
+                    errors[nameof(AnimalFormModel.EstimatedYears)] = "Възрастта трябва да е поне 1 месец.";
+                }
+
+                break;
+
+            case AgeInputMode.ExactDate:
+                if (model.BirthDate is null)
+                {
+                    errors[nameof(AnimalFormModel.BirthDate)] = "Въведете датата на раждане.";
+                }
+                else if (model.BirthDate > Today)
+                {
+                    errors[nameof(AnimalFormModel.BirthDate)] = "Датата на раждане не може да е в бъдещето.";
+                }
+                else if (model.BirthDate < Today.AddYears(-40))
+                {
+                    errors[nameof(AnimalFormModel.BirthDate)] = "Проверете датата на раждане.";
+                }
+
+                break;
+        }
+    }
+
+    private DateOnly Today => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
 
     public async Task<int> CreateAsync(AnimalFormModel model, CancellationToken cancellationToken = default)
     {
@@ -124,7 +152,8 @@ public class AnimalManagementService : IAnimalManagementService
     }
 
     public async Task<AnimalFormModel?> GetForEditAsync(int id, CancellationToken cancellationToken = default)
-        => await dbContext.Animals
+    {
+        var form = await dbContext.Animals
             .AsNoTracking()
             .Where(a => a.Id == id)
             .Select(a => new AnimalFormModel
@@ -136,7 +165,9 @@ public class AnimalManagementService : IAnimalManagementService
                 Gender = a.Gender,
                 Size = a.Size,
                 BirthDate = a.BirthDate,
-                IsBirthDateApproximate = a.IsBirthDateApproximate,
+                AgeMode = a.BirthDate == null
+                    ? AgeInputMode.Unknown
+                    : a.IsBirthDateApproximate ? AgeInputMode.Estimated : AgeInputMode.ExactDate,
                 PrimaryColor = a.PrimaryColor == AnimalColor.Unknown ? null : a.PrimaryColor,
                 SecondaryColor = a.SecondaryColor,
                 Description = a.Description,
@@ -148,6 +179,17 @@ public class AnimalManagementService : IAnimalManagementService
                 TraitIds = a.Traits.Select(t => t.PersonalityTraitId).ToList(),
             })
             .FirstOrDefaultAsync(cancellationToken);
+
+        // Предполагаемата възраст се показва във формата като години и месеци към днес.
+        if (form?.AgeMode == AgeInputMode.Estimated
+            && AgeCalculator.GetAgeParts(form.BirthDate, Today) is { } age)
+        {
+            form.EstimatedYears = age.Years;
+            form.EstimatedMonths = age.Months;
+        }
+
+        return form;
+    }
 
     public async Task<bool> UpdateAsync(int id, AnimalFormModel model, CancellationToken cancellationToken = default)
     {
@@ -261,16 +303,49 @@ public class AnimalManagementService : IAnimalManagementService
         return image.Url;
     }
 
+    /// <summary>Превръща избора във формата в дата на раждане + „приблизителна ли е“.</summary>
+    private void ApplyAge(AnimalFormModel model, Animal animal)
+    {
+        switch (model.AgeMode)
+        {
+            case AgeInputMode.ExactDate:
+                animal.BirthDate = model.BirthDate;
+                animal.IsBirthDateApproximate = false;
+                break;
+
+            case AgeInputMode.Estimated:
+                int years = model.EstimatedYears ?? 0;
+                int months = model.EstimatedMonths ?? 0;
+
+                // Ако при редакция възрастта не е променена, пазим старата дата —
+                // иначе всяко запазване би я „местило“ с няколко дни.
+                bool unchanged = animal.IsBirthDateApproximate
+                    && AgeCalculator.GetAgeParts(animal.BirthDate, Today) == (years, months);
+
+                if (!unchanged)
+                {
+                    animal.BirthDate = AgeCalculator.BirthDateFromAge(years, months, Today);
+                }
+
+                animal.IsBirthDateApproximate = true;
+                break;
+
+            default:
+                animal.BirthDate = null;
+                animal.IsBirthDateApproximate = true;
+                break;
+        }
+    }
+
     /// <summary>Копира стойностите от формата в обекта от базата.</summary>
-    private static void Apply(AnimalFormModel model, Animal animal)
+    private void Apply(AnimalFormModel model, Animal animal)
     {
         animal.Name = model.Name.Trim();
         animal.SpeciesId = model.SpeciesId!.Value;
         animal.BreedId = model.BreedId;
         animal.Gender = model.Gender;
         animal.Size = model.Size;
-        animal.BirthDate = model.BirthDate;
-        animal.IsBirthDateApproximate = model.BirthDate is not null && model.IsBirthDateApproximate;
+        ApplyAge(model, animal);
         animal.PrimaryColor = model.PrimaryColor ?? AnimalColor.Unknown;
         animal.SecondaryColor = model.SecondaryColor is null or AnimalColor.Unknown ? null : model.SecondaryColor;
         animal.Description = model.Description.Trim();

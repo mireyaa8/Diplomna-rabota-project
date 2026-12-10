@@ -89,6 +89,7 @@ public class AnimalService : IAnimalService
                 a.Gender,
                 a.Size,
                 a.BirthDate,
+                a.IsBirthDateApproximate,
                 MainImageUrl = a.Images
                     .OrderByDescending(i => i.IsMain)
                     .ThenBy(i => i.Id)
@@ -102,18 +103,24 @@ public class AnimalService : IAnimalService
 
         // Възрастта се пресмята след заявката, защото зависи от днешната дата.
         return rows
-            .Select(r => new AnimalCardModel(
-                r.Id,
-                r.Name,
-                r.SpeciesName,
-                r.BreedName,
-                r.Gender,
-                r.Size,
-                AgeCalculator.GetAgeInYears(r.BirthDate, today),
-                r.MainImageUrl,
-                r.ShelterName,
-                r.City,
-                r.Status))
+            .Select(r =>
+            {
+                var age = AgeCalculator.GetAgeParts(r.BirthDate, today);
+                return new AnimalCardModel(
+                    r.Id,
+                    r.Name,
+                    r.SpeciesName,
+                    r.BreedName,
+                    r.Gender,
+                    r.Size,
+                    age?.Years,
+                    r.MainImageUrl,
+                    r.ShelterName,
+                    r.City,
+                    r.Status,
+                    age?.Months,
+                    r.IsBirthDateApproximate);
+            })
             .ToList();
     }
 
@@ -203,7 +210,8 @@ public class AnimalService : IAnimalService
             animal.BreedName,
             animal.Gender,
             animal.Size,
-            AgeCalculator.GetAgeInYears(animal.BirthDate, Today),
+            AgeCalculator.GetAgeParts(animal.BirthDate, Today)?.Years,
+            AgeCalculator.GetAgeParts(animal.BirthDate, Today)?.Months,
             animal.IsBirthDateApproximate,
             animal.PrimaryColor,
             animal.SecondaryColor,

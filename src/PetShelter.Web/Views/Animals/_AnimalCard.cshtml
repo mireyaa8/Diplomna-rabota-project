@@ -26,7 +26,7 @@
             <div class="d-flex flex-wrap gap-1 mb-2">
                 <span class="chip">@Model.Gender.ToDisplay()</span>
                 <span class="chip">@Model.Size.ToDisplay()</span>
-                <span class="chip">@DisplayNames.AgeText(Model.AgeInYears)</span>
+                <span class="chip" title="@(Model.IsAgeApproximate ? "Предполагаема възраст" : null)">@DisplayNames.AgeText(Model.AgeInYears, Model.AgeMonths, Model.IsAgeApproximate)</span>
             </div>
             <div class="small text-muted">
                 <i class="bi bi-geo-alt" aria-hidden="true"></i> @Model.ShelterName, @Model.City

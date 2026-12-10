@@ -4,6 +4,19 @@ using static PetShelter.Data.Common.DataConstants.Animal;
 
 namespace PetShelter.Services.Animals;
 
+/// <summary>Как служителят въвежда възрастта.</summary>
+public enum AgeInputMode
+{
+    /// <summary>Предполагаема възраст по преглед от ветеринар (най-честият случай в приют).</summary>
+    Estimated = 0,
+
+    /// <summary>Точна дата на раждане (напр. родено в приюта).</summary>
+    ExactDate = 1,
+
+    /// <summary>Възрастта не е известна.</summary>
+    Unknown = 2,
+}
+
 /// <summary>
 /// Данните от формата за добавяне и редактиране на животно.
 /// Съобщенията за грешки са на български и се показват до полетата.
@@ -32,12 +45,22 @@ public class AnimalFormModel
     [Display(Name = "Размер")]
     public AnimalSize Size { get; set; } = AnimalSize.Medium;
 
+    /// <summary>Как е известна възрастта: по оценка на ветеринар, точна дата или изобщо не.</summary>
+    [Display(Name = "Възраст")]
+    public AgeInputMode AgeMode { get; set; } = AgeInputMode.Estimated;
+
+    [Range(0, 30, ErrorMessage = "Годините трябва да са между {1} и {2}.")]
+    [Display(Name = "Години")]
+    public int? EstimatedYears { get; set; }
+
+    [Range(0, 11, ErrorMessage = "Месеците трябва да са между {1} и {2}.")]
+    [Display(Name = "Месеци")]
+    public int? EstimatedMonths { get; set; }
+
+    /// <summary>Използва се само когато датата на раждане е точно известна.</summary>
     [DataType(DataType.Date)]
     [Display(Name = "Дата на раждане")]
     public DateOnly? BirthDate { get; set; }
-
-    [Display(Name = "Датата е приблизителна")]
-    public bool IsBirthDateApproximate { get; set; } = true;
 
     [Required(ErrorMessage = "Изберете основен цвят.")]
     [Display(Name = "Основен цвят")]

@@ -20,7 +20,9 @@ public class AnimalManagementServiceTests
         ShelterId = 1,
         Gender = Gender.Male,
         Size = AnimalSize.Large,
-        BirthDate = TestData.Today.AddYears(-3),
+        AgeMode = AgeInputMode.Estimated,
+        EstimatedYears = 3,
+        EstimatedMonths = 2,
         PrimaryColor = AnimalColor.White,
         SecondaryColor = AnimalColor.Brown,
         Description = "Голямо и добро куче, което пази двора и обича деца.",
@@ -108,11 +110,97 @@ public class AnimalManagementServiceTests
     {
         await using var context = TestData.CreateContext();
         var form = ValidForm();
+        form.AgeMode = AgeInputMode.ExactDate;
         form.BirthDate = TestData.Today.AddDays(1);
 
         var errors = await CreateService(context).ValidateAsync(form);
 
         Assert.True(errors.ContainsKey(nameof(AnimalFormModel.BirthDate)));
+    }
+
+    [Fact]
+    public async Task Validate_EstimatedAgeWithoutValues_ReturnsError()
+    {
+        await using var context = TestData.CreateContext();
+        var form = ValidForm();
+        form.EstimatedYears = null;
+        form.EstimatedMonths = null;
+
+        var errors = await CreateService(context).ValidateAsync(form);
+
+        Assert.True(errors.ContainsKey(nameof(AnimalFormModel.EstimatedYears)));
+    }
+
+    [Fact]
+    public async Task Create_EstimatedAge_SavesApproximateBirthDate()
+    {
+        await using var context = TestData.CreateContext();
+
+        int id = await CreateService(context).CreateAsync(ValidForm());
+
+        var animal = await context.Animals.SingleAsync(a => a.Id == id);
+        Assert.True(animal.IsBirthDateApproximate);
+        Assert.Equal(TestData.Today.AddYears(-3).AddMonths(-2), animal.BirthDate);
+    }
+
+    [Fact]
+    public async Task Create_ExactDate_SavesExactBirthDate()
+    {
+        await using var context = TestData.CreateContext();
+        var form = ValidForm();
+        form.AgeMode = AgeInputMode.ExactDate;
+        form.BirthDate = new DateOnly(2024, 5, 10);
+
+        int id = await CreateService(context).CreateAsync(form);
+
+        var animal = await context.Animals.SingleAsync(a => a.Id == id);
+        Assert.False(animal.IsBirthDateApproximate);
+        Assert.Equal(new DateOnly(2024, 5, 10), animal.BirthDate);
+    }
+
+    [Fact]
+    public async Task Create_UnknownAge_SavesNoBirthDate()
+    {
+        await using var context = TestData.CreateContext();
+        var form = ValidForm();
+        form.AgeMode = AgeInputMode.Unknown;
+
+        int id = await CreateService(context).CreateAsync(form);
+
+        Assert.Null((await context.Animals.SingleAsync(a => a.Id == id)).BirthDate);
+    }
+
+    [Fact]
+    public async Task GetForEdit_EstimatedAge_ShowsYearsAndMonths()
+    {
+        await using var context = TestData.CreateContext();
+        var service = CreateService(context);
+        int id = await service.CreateAsync(ValidForm());
+
+        var form = await service.GetForEditAsync(id);
+
+        Assert.Equal(AgeInputMode.Estimated, form!.AgeMode);
+        Assert.Equal(3, form.EstimatedYears);
+        Assert.Equal(2, form.EstimatedMonths);
+    }
+
+    [Fact]
+    public async Task Update_EstimatedAgeUnchanged_KeepsStoredBirthDate()
+    {
+        await using var context = TestData.CreateContext();
+        var service = CreateService(context);
+        int id = await service.CreateAsync(ValidForm());
+        var stored = new DateOnly(2023, 8, 25); // 3 години и 3 месеца към 01.12.2026
+        var animal = await context.Animals.SingleAsync(a => a.Id == id);
+        animal.BirthDate = stored;
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var form = (await service.GetForEditAsync(id))!;
+        await service.UpdateAsync(id, form);
+
+        context.ChangeTracker.Clear();
+        Assert.Equal(stored, (await context.Animals.SingleAsync(a => a.Id == id)).BirthDate);
     }
 
     [Fact]

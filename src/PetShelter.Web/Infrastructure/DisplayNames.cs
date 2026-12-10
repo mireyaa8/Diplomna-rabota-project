@@ -89,12 +89,42 @@ public static class DisplayNames
         _ => "Най-нови обяви",
     };
 
-    /// <summary>„1 година“, „3 години“, „под 1 година“ или „неизвестна“.</summary>
-    public static string AgeText(int? years) => years switch
+    /// <summary>Кратко, за картите: „3 години“, „~3 години“, „5 месеца“, „Възраст: неизвестна“.</summary>
+    public static string AgeText(int? years, int? months = null, bool approximate = false)
     {
-        null => "Възраст: неизвестна",
-        0 => "Под 1 година",
-        1 => "1 година",
-        _ => $"{years} години",
+        if (years is null)
+        {
+            return "Възраст: неизвестна";
+        }
+
+        string text = years == 0 ? MonthsText(months ?? 0) : YearsText(years.Value);
+        return approximate ? $"~{text}" : text;
+    }
+
+    /// <summary>Подробно, за профила: „около 3 години и 2 месеца“ или „2 години и 1 месец“.</summary>
+    public static string AgeLongText(int? years, int? months, bool approximate)
+    {
+        if (years is null)
+        {
+            return "неизвестна";
+        }
+
+        string text = (years.Value, months ?? 0) switch
+        {
+            (0, var m) => MonthsText(m),
+            (var y, 0) => YearsText(y),
+            (var y, var m) => $"{YearsText(y)} и {MonthsText(m)}",
+        };
+
+        return approximate ? $"около {text}" : text;
+    }
+
+    private static string YearsText(int years) => years == 1 ? "1 година" : $"{years} години";
+
+    private static string MonthsText(int months) => months switch
+    {
+        0 => "под 1 месец",
+        1 => "1 месец",
+        _ => $"{months} месеца",
     };
 }
