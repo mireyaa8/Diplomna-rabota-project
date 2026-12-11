@@ -1,0 +1,76 @@
+@model PetShelter.Web.Areas.Admin.Controllers.StaffPageViewModel
+@{
+    ViewData["Title"] = "Служители на приюти";
+}
+
+<a asp-controller="Dashboard" asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Админ панел</a>
+<h1 class="h3 fw-bold mb-4">Служители на приюти</h1>
+
+<section class="form-card p-4 rounded-4 mb-4" aria-labelledby="assignTitle">
+    <h2 id="assignTitle" class="h5 fw-bold">Назначи служител</h2>
+    <p class="text-muted small">
+        Служителят първо си прави профил от страницата „Регистрация“. След това въведете имейла му тук.
+        Той ще може да добавя и редактира животните само на избрания приют.
+    </p>
+
+    <form method="post" asp-action="Assign" class="row g-3 align-items-end" novalidate>
+        <div class="col-md-5">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" type="email" autocomplete="off" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="ShelterId" class="form-label"></label>
+            <select asp-for="ShelterId" class="form-select"
+                    asp-items="@(new SelectList(Model.Shelters, nameof(ShelterListItem.Id), nameof(ShelterListItem.Name)))">
+                <option value="">Изберете приют</option>
+            </select>
+            <span asp-validation-for="ShelterId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-accent">Назначи</button>
+        </div>
+    </form>
+</section>
+
+@if (Model.Staff.Count == 0)
+{
+    <p class="text-muted">Все още няма назначени служители.</p>
+}
+else
+{
+    <div class="table-responsive form-card rounded-4">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Име</th>
+                    <th scope="col">Имейл</th>
+                    <th scope="col">Приют</th>
+                    <th scope="col"><span class="visually-hidden">Действия</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var staff in Model.Staff)
+                {
+                    <tr>
+                        <td class="fw-semibold">@staff.FullName</td>
+                        <td>@staff.Email</td>
+                        <td>@staff.ShelterName</td>
+                        <td class="text-end">
+                            <form method="post" asp-action="Remove" asp-route-id="@staff.UserId"
+                                  data-confirm="Да премахна ли @staff.FullName от служителите на приюта?">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-person-dash" aria-hidden="true"></i> Премахни
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

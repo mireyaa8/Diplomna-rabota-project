@@ -11,6 +11,7 @@ using PetShelter.Services.Animals;
 using PetShelter.Services.Images;
 using PetShelter.Services.Reports;
 using PetShelter.Services.Shelters;
+using PetShelter.Services.Staff;
 using PetShelter.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +39,13 @@ builder.Services
     .AddRoles<IdentityRole>()
     .AddErrorDescriber<BulgarianIdentityErrorDescriber>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Проверка на „печата за сигурност“ всяка минута: ако администраторът смени ролите на потребител,
+// старата бисквитка спира да важи почти веднага (по подразбиране е 30 минути).
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(1);
+});
 
 // Бисквитката за вход: само през HTTPS и недостъпна за JavaScript (защита срещу XSS).
 builder.Services.ConfigureApplicationCookie(options =>
@@ -83,6 +91,7 @@ builder.Services.AddScoped<IAnimalManagementService, AnimalManagementService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
 builder.Services.AddScoped<IShelterService, ShelterService>();
+builder.Services.AddScoped<IStaffService, StaffService>();
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.
 builder.Services.AddScoped<IAnimalImageAnalyzer, FakeAnimalImageAnalyzer>();

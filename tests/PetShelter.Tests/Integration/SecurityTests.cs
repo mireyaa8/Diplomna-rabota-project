@@ -39,6 +39,19 @@ public class SecurityTests : IClassFixture<AuthenticatedWebApplicationFactory>
         Assert.Contains("Нямате достъп", html);
     }
 
+    [Theory]
+    [InlineData("/Admin/Shelters")]
+    [InlineData("/Admin/Shelters/Create")]
+    [InlineData("/Admin/Staff")]
+    public async Task AdminPages_OnlyForAdministrator(string url)
+    {
+        var admin = await factory.CreateClientWithRole(RoleNames.Administrator).GetAsync(url);
+        var staff = await factory.CreateClientWithRole(RoleNames.ShelterStaff).GetAsync(url);
+
+        Assert.Equal(HttpStatusCode.OK, admin.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, staff.StatusCode);
+    }
+
     [Fact]
     public async Task AdminDashboard_AnonymousUser_IsStillRedirectedToLogin()
     {
