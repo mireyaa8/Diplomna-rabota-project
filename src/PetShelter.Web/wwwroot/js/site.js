@@ -31,4 +31,15 @@
             document.getElementById('cookieConsent').remove();
         });
     }
+
+    // ---------- Потвърждение преди опасно действие ----------
+    // <form data-confirm="Сигурни ли сте?"> пита преди изпращане. Не използваме onclick="…"
+    // в HTML-а, защото Content Security Policy забранява вградените скриптове.
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!window.confirm(form.dataset.confirm)) {
+                event.preventDefault();
+            }
+        });
+    });
 })();

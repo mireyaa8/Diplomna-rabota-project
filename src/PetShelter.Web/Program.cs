@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PetShelter.Data;
@@ -8,6 +10,7 @@ using PetShelter.Services.Ai;
 using PetShelter.Services.Animals;
 using PetShelter.Services.Images;
 using PetShelter.Services.Reports;
+using PetShelter.Services.Shelters;
 using PetShelter.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -79,6 +82,7 @@ builder.Services.AddScoped<IAnimalService, AnimalService>();
 builder.Services.AddScoped<IAnimalManagementService, AnimalManagementService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
+builder.Services.AddScoped<IShelterService, ShelterService>();
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.
 builder.Services.AddScoped<IAnimalImageAnalyzer, FakeAnimalImageAnalyzer>();
@@ -101,6 +105,18 @@ else
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// Българска култура (дати като 17.11.2026), но с точка за десетичен знак — така координатите
+// 42.6977 се приемат еднакво от формите и от браузъра, независимо от настройките на компютъра.
+var bulgarianCulture = (CultureInfo)CultureInfo.GetCultureInfo("bg-BG").Clone();
+bulgarianCulture.NumberFormat.NumberDecimalSeparator = ".";
+bulgarianCulture.NumberFormat.NumberGroupSeparator = " ";
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(bulgarianCulture),
+    SupportedCultures = [bulgarianCulture],
+    SupportedUICultures = [bulgarianCulture],
+});
 
 // HTTP заглавки за сигурност (CSP, X-Frame-Options и др.) към всеки отговор.
 app.UseSecurityHeaders();
