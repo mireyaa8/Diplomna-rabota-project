@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PetShelter.Data;
 using PetShelter.Data.Entities;
 using PetShelter.Data.Enums;
+using PetShelter.Services.Traits;
 
 namespace PetShelter.Services.Animals;
 
@@ -83,6 +84,11 @@ public class AnimalManagementService : IAnimalManagementService
             {
                 errors[nameof(AnimalFormModel.TraitIds)] = "Изберете черти от списъка.";
             }
+        }
+
+        if (TraitNames.Validate(TraitNames.Parse(model.NewTraits)) is { } newTraitsError)
+        {
+            errors[nameof(AnimalFormModel.NewTraits)] = newTraitsError;
         }
 
         if (model.PrimaryColor is null or AnimalColor.Unknown)

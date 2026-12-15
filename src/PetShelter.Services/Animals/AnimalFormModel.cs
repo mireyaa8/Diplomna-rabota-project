@@ -93,4 +93,9 @@ public class AnimalFormModel
 
     [Display(Name = "Черти на характера")]
     public List<int> TraitIds { get; set; } = new();
+
+    /// <summary>Нови черти, разделени със запетая. Създават се при запис, ако още ги няма.</summary>
+    [Display(Name = "Друго")]
+    [StringLength(PetShelter.Data.Common.DataConstants.PersonalityTrait.NewTraitsMaxLength, ErrorMessage = "Полето може да е до {1} знака.")]
+    public string? NewTraits { get; set; }
 }

@@ -144,10 +144,13 @@ public class AnimalService : IAnimalService
             .Select(s => new SelectOption(s.Id, s.Name, null))
             .ToListAsync(cancellationToken);
 
+        // Главните черти са в началния ред; добавените от потребителите — след тях по азбучен ред.
         var traits = await dbContext.PersonalityTraits
             .AsNoTracking()
-            .OrderBy(t => t.Id)
-            .Select(t => new SelectOption(t.Id, t.Name, null))
+            .OrderByDescending(t => t.IsMain)
+            .ThenBy(t => t.IsMain ? t.Id : 0)
+            .ThenBy(t => t.Name)
+            .Select(t => new TraitOption(t.Id, t.Name, t.IsMain))
             .ToListAsync(cancellationToken);
 
         return new AnimalFilterOptions(species, breeds, shelters, traits);

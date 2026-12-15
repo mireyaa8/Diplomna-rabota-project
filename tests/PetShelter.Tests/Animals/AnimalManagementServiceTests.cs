@@ -90,6 +90,18 @@ public class AnimalManagementServiceTests
     }
 
     [Fact]
+    public async Task Validate_InvalidNewTraits_ReturnsError()
+    {
+        await using var context = TestData.CreateContext();
+        var form = ValidForm();
+        form.NewTraits = "Едно, Две, Три, Четири, Пет, Шест";
+
+        var errors = await CreateService(context).ValidateAsync(form);
+
+        Assert.True(errors.ContainsKey(nameof(AnimalFormModel.NewTraits)));
+    }
+
+    [Fact]
     public async Task Validate_UnknownSpeciesShelterAndTrait_ReturnsErrors()
     {
         await using var context = TestData.CreateContext();

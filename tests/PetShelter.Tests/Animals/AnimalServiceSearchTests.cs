@@ -212,4 +212,19 @@ public class AnimalServiceSearchTests
         Assert.Equal(SeedData.PersonalityTraits.Length, options.Traits.Count);
         Assert.Single(options.Shelters);
     }
+
+    [Fact]
+    public async Task GetFilterOptions_MainTraitsFirst_ThenUserAddedAlphabetically()
+    {
+        await using var context = TestData.CreateContext();
+        context.PersonalityTraits.AddRange(
+            new PersonalityTrait { Name = "Пази къщата" },
+            new PersonalityTrait { Name = "Обича водата" });
+        await context.SaveChangesAsync();
+
+        var options = await CreateService(context).GetFilterOptionsAsync();
+
+        Assert.All(options.Traits.Take(SeedData.PersonalityTraits.Length), t => Assert.True(t.IsMain));
+        Assert.Equal(["Обича водата", "Пази къщата"], options.Traits.Skip(SeedData.PersonalityTraits.Length).Select(t => t.Name));
+    }
 }

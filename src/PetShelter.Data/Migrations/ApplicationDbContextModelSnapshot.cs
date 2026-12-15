@@ -652,6 +652,9 @@ namespace PetShelter.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<bool>("IsMain")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -669,90 +672,105 @@ namespace PetShelter.Data.Migrations
                         {
                             Id = 1,
                             Description = "Спокоен и търпелив в присъствието на деца.",
+                            IsMain = true,
                             Name = "Разбира се с деца"
                         },
                         new
                         {
                             Id = 2,
                             Description = "Може да живее с друго куче в дома.",
+                            IsMain = true,
                             Name = "Разбира се с други кучета"
                         },
                         new
                         {
                             Id = 3,
                             Description = "Не гони и не напада котки.",
+                            IsMain = true,
                             Name = "Разбира се с котки"
                         },
                         new
                         {
                             Id = 4,
                             Description = "Предпочита тишината и почивката.",
+                            IsMain = true,
                             Name = "Спокоен"
                         },
                         new
                         {
                             Id = 5,
                             Description = "Обича игри и играчки.",
+                            IsMain = true,
                             Name = "Игрив"
                         },
                         new
                         {
                             Id = 6,
                             Description = "Нуждае се от много движение всеки ден.",
+                            IsMain = true,
                             Name = "Енергичен"
                         },
                         new
                         {
                             Id = 7,
                             Description = "Радва се на дълги разходки навън.",
+                            IsMain = true,
                             Name = "Обича разходки"
                         },
                         new
                         {
                             Id = 8,
                             Description = "Върви спокойно на каишка.",
+                            IsMain = true,
                             Name = "Приучен на каишка"
                         },
                         new
                         {
                             Id = 9,
                             Description = "Чувства се добре и в по-малко пространство.",
+                            IsMain = true,
                             Name = "Подходящ за апартамент"
                         },
                         new
                         {
                             Id = 10,
                             Description = "Има нужда от последователно възпитание.",
+                            IsMain = true,
                             Name = "Нуждае се от опитен стопанин"
                         },
                         new
                         {
                             Id = 11,
                             Description = "Ходи до тоалетна навън или в котешка тоалетна.",
+                            IsMain = true,
                             Name = "Приучен на тоалетна"
                         },
                         new
                         {
                             Id = 12,
                             Description = "Търси ласка и близост с хората.",
+                            IsMain = true,
                             Name = "Гальовен"
                         },
                         new
                         {
                             Id = 13,
                             Description = "Нужно му е време да свикне с нови хора.",
+                            IsMain = true,
                             Name = "Плах"
                         },
                         new
                         {
                             Id = 14,
                             Description = "Спокойно изчаква, докато стопаните са на работа.",
+                            IsMain = true,
                             Name = "Може да остава сам"
                         },
                         new
                         {
                             Id = 15,
                             Description = "Има здравословен проблем, който изисква внимание.",
+                            IsMain = true,
                             Name = "Нуждае се от специални грижи"
                         });
                 });

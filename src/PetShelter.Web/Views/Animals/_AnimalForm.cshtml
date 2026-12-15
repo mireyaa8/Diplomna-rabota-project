@@ -168,18 +168,15 @@
         </select>
     </div>
 
-    <fieldset class="col-12">
-        <legend class="form-label fs-6">Черти на характера</legend>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3">
-            @foreach (var trait in Model.Options.Traits)
-            {
-                <div class="col form-check ps-5">
-                    <input class="form-check-input" type="checkbox" name="Form.TraitIds" value="@trait.Id"
-                           id="trait-@trait.Id" checked="@Model.Form.TraitIds.Contains(trait.Id)" />
-                    <label class="form-check-label" for="trait-@trait.Id">@trait.Name</label>
-                </div>
-            }
-        </div>
+    <div class="col-12">
+        <partial name="_TraitPicker" model="@(new TraitPickerModel(
+            Legend: "Черти на характера",
+            IdsFieldName: "Form.TraitIds",
+            NewTraitsFieldName: "Form.NewTraits",
+            Traits: Model.Options.Traits,
+            SelectedIds: Model.Form.TraitIds,
+            NewTraits: Model.Form.NewTraits))" />
         <span asp-validation-for="Form.TraitIds" class="text-danger small"></span>
-    </fieldset>
+        <span asp-validation-for="Form.NewTraits" class="text-danger small"></span>
+    </div>
 </div>

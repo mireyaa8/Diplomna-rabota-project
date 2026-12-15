@@ -1,0 +1,50 @@
+@model TraitPickerModel
+@{
+    var mainTraits = Model.Traits.Where(t => t.IsMain).ToList();
+    var otherTraits = Model.Traits.Where(t => !t.IsMain).ToList();
+    bool otherSelected = otherTraits.Any(t => Model.SelectedIds.Contains(t.Id));
+    string idPrefix = Model.IdsFieldName.Replace(".", "-");
+    string newTraitsId = Model.NewTraitsFieldName.Replace(".", "_");
+}
+
+<fieldset>
+    <legend class="form-label fs-6">@Model.Legend</legend>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3">
+        @foreach (var trait in mainTraits)
+        {
+            <div class="col form-check ps-5">
+                <input class="form-check-input" type="checkbox" name="@Model.IdsFieldName" value="@trait.Id"
+                       id="@idPrefix-@trait.Id" checked="@Model.SelectedIds.Contains(trait.Id)" />
+                <label class="form-check-label" for="@idPrefix-@trait.Id">@trait.Name</label>
+            </div>
+        }
+    </div>
+
+    @if (otherTraits.Count > 0)
+    {
+        <details class="mt-2" open="@otherSelected">
+            <summary class="small fw-semibold">Още черти, добавени от потребители (@otherTraits.Count)</summary>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 mt-2">
+                @foreach (var trait in otherTraits)
+                {
+                    <div class="col form-check ps-5">
+                        <input class="form-check-input" type="checkbox" name="@Model.IdsFieldName" value="@trait.Id"
+                               id="@idPrefix-@trait.Id" checked="@Model.SelectedIds.Contains(trait.Id)" />
+                        <label class="form-check-label" for="@idPrefix-@trait.Id">@trait.Name</label>
+                    </div>
+                }
+            </div>
+        </details>
+    }
+
+    <div class="mt-3">
+        <label for="@newTraitsId" class="form-label small fw-semibold">Друго — липсва ли черта?</label>
+        <input id="@newTraitsId" name="@Model.NewTraitsFieldName" value="@Model.NewTraits" class="form-control"
+               maxlength="@PetShelter.Data.Common.DataConstants.PersonalityTrait.NewTraitsMaxLength"
+               placeholder="Например: Обича водата, Пази къщата" aria-describedby="@newTraitsId-help" />
+        <div id="@newTraitsId-help" class="form-text">
+            Напишете една или няколко черти, разделени със запетая. Ако такава черта вече има, ще се използва тя.
+        </div>
+    </div>
+</fieldset>

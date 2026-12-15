@@ -52,6 +52,9 @@ public static class DataConstants
     {
         public const int NameMaxLength = 50;
         public const int DescriptionMaxLength = 200;
+
+        /// <summary>Полето „Друго“ във формите — няколко нови черти, разделени със запетая.</summary>
+        public const int NewTraitsMaxLength = 300;
     }
 
     public static class AdoptionRequest

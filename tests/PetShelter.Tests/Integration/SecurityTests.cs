@@ -43,6 +43,7 @@ public class SecurityTests : IClassFixture<AuthenticatedWebApplicationFactory>
     [InlineData("/Admin/Shelters")]
     [InlineData("/Admin/Shelters/Create")]
     [InlineData("/Admin/Staff")]
+    [InlineData("/Admin/Traits")]
     public async Task AdminPages_OnlyForAdministrator(string url)
     {
         var admin = await factory.CreateClientWithRole(RoleNames.Administrator).GetAsync(url);

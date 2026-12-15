@@ -116,7 +116,8 @@
 
             <fieldset class="mb-3">
                 <legend class="form-label fs-6">Характер</legend>
-                @foreach (var trait in Model.Options.Traits)
+                @* Във филтъра са главните черти и вече избраните; иначе списъкът става твърде дълъг. *@
+                @foreach (var trait in Model.Options.Traits.Where(t => t.IsMain || query.TraitIds.Contains(t.Id)))
                 {
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="TraitIds" value="@trait.Id"

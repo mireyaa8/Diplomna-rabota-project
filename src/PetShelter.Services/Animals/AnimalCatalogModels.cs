@@ -113,9 +113,12 @@ public record PagedResult<T>(IReadOnlyList<T> Items, int TotalCount, int Page, i
 /// <summary>Елемент от падащо меню. ParentId е видът при породите.</summary>
 public record SelectOption(int Id, string Name, int? ParentId = null);
 
+/// <summary>Черта на характера за отметките. Главните се показват първи.</summary>
+public record TraitOption(int Id, string Name, bool IsMain);
+
 /// <summary>Стойностите за падащите менюта и отметките във филтрите.</summary>
 public record AnimalFilterOptions(
     IReadOnlyList<SelectOption> Species,
     IReadOnlyList<SelectOption> Breeds,
     IReadOnlyList<SelectOption> Shelters,
-    IReadOnlyList<SelectOption> Traits);
+    IReadOnlyList<TraitOption> Traits);

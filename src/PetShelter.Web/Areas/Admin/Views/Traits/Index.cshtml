@@ -1,0 +1,63 @@
+@using PetShelter.Services.Traits
+@model IReadOnlyList<TraitListItem>
+@{
+    ViewData["Title"] = "Черти";
+}
+
+<div class="mb-4">
+    <a asp-controller="Dashboard" asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Админ панел</a>
+    <h1 class="h3 fw-bold mb-1">Черти на характера</h1>
+    <p class="text-muted mb-0">
+        Главните черти се показват като отметки във формите и във филтъра на каталога.
+        Новите, добавени от потребителите, отначало не са главни.
+    </p>
+</div>
+
+<div class="table-responsive form-card rounded-4">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th scope="col">Черта</th>
+                <th scope="col">Вид</th>
+                <th scope="col" class="text-end">Животни</th>
+                <th scope="col"><span class="visually-hidden">Действия</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var trait in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@trait.Name</td>
+                    <td>
+                        @if (trait.IsMain)
+                        {
+                            <span class="badge text-bg-success">Главна</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-light">Добавена от потребител</span>
+                        }
+                    </td>
+                    <td class="text-end">@trait.AnimalsCount</td>
+                    <td class="text-end text-nowrap">
+                        <form method="post" asp-action="SetMain" asp-route-id="@trait.Id" class="d-inline">
+                            <input type="hidden" name="isMain" value="@(trait.IsMain ? "false" : "true")" />
+                            <button type="submit" class="btn btn-outline-dark btn-sm">
+                                @(trait.IsMain ? "Направи обикновена" : "Направи главна")
+                            </button>
+                        </form>
+                        @if (trait.AnimalsCount == 0)
+                        {
+                            <form method="post" asp-action="Delete" asp-route-id="@trait.Id" class="d-inline"
+                                  data-confirm="Да изтрия ли чертата „@trait.Name“?">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Изтрий @trait.Name</span>
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

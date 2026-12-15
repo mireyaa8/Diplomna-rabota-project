@@ -5,6 +5,7 @@ using PetShelter.Data.Common;
 using PetShelter.Data.Entities;
 using PetShelter.Services.Animals;
 using PetShelter.Services.Images;
+using PetShelter.Services.Traits;
 using PetShelter.Web.Models.Animals;
 
 namespace PetShelter.Web.Controllers;
@@ -17,6 +18,7 @@ public class AnimalsController : Controller
     private readonly IAnimalManagementService managementService;
     private readonly IFavoriteService favoriteService;
     private readonly IImageStorage imageStorage;
+    private readonly ITraitService traitService;
     private readonly UserManager<ApplicationUser> userManager;
 
     public AnimalsController(
@@ -24,12 +26,14 @@ public class AnimalsController : Controller
         IAnimalManagementService managementService,
         IFavoriteService favoriteService,
         IImageStorage imageStorage,
+        ITraitService traitService,
         UserManager<ApplicationUser> userManager)
     {
         this.animalService = animalService;
         this.managementService = managementService;
         this.favoriteService = favoriteService;
         this.imageStorage = imageStorage;
+        this.traitService = traitService;
         this.userManager = userManager;
     }
 
@@ -117,6 +121,7 @@ public class AnimalsController : Controller
             return View(model);
         }
 
+        await AddNewTraitsAsync(model.Form, cancellationToken);
         int id = await managementService.CreateAsync(model.Form, cancellationToken);
 
         TempData["Success"] = $"{model.Form.Name} беше добавен(а) в каталога.";
@@ -178,6 +183,7 @@ public class AnimalsController : Controller
             return View(model);
         }
 
+        await AddNewTraitsAsync(model.Form, cancellationToken);
         await managementService.UpdateAsync(id, model.Form, cancellationToken);
 
         TempData["Success"] = "Промените са запазени.";
@@ -362,6 +368,17 @@ public class AnimalsController : Controller
     {
         var (isAdmin, userShelterId) = await GetManagerContextAsync();
         return isAdmin || userShelterId == shelterId;
+    }
+
+    /// <summary>
+    /// Чертите от полето „Друго“: съществуващите се използват наново, а липсващите се създават.
+    /// Вика се след проверката на формата, за да не се създадат черти при грешна форма.
+    /// </summary>
+    private async Task AddNewTraitsAsync(AnimalFormModel form, CancellationToken cancellationToken)
+    {
+        var ids = await traitService.GetOrCreateAsync(TraitNames.Parse(form.NewTraits), cancellationToken);
+        form.TraitIds = form.TraitIds.Union(ids).ToList();
+        form.NewTraits = null;
     }
 
     /// <summary>Добавя към ModelState грешките, които се проверяват в базата.</summary>

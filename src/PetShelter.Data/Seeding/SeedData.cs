@@ -58,21 +58,21 @@ public static class SeedData
 
     public static readonly PersonalityTrait[] PersonalityTraits =
     [
-        new() { Id = 1, Name = "Разбира се с деца", Description = "Спокоен и търпелив в присъствието на деца." },
-        new() { Id = 2, Name = "Разбира се с други кучета", Description = "Може да живее с друго куче в дома." },
-        new() { Id = 3, Name = "Разбира се с котки", Description = "Не гони и не напада котки." },
-        new() { Id = 4, Name = "Спокоен", Description = "Предпочита тишината и почивката." },
-        new() { Id = 5, Name = "Игрив", Description = "Обича игри и играчки." },
-        new() { Id = 6, Name = "Енергичен", Description = "Нуждае се от много движение всеки ден." },
-        new() { Id = 7, Name = "Обича разходки", Description = "Радва се на дълги разходки навън." },
-        new() { Id = 8, Name = "Приучен на каишка", Description = "Върви спокойно на каишка." },
-        new() { Id = 9, Name = "Подходящ за апартамент", Description = "Чувства се добре и в по-малко пространство." },
-        new() { Id = 10, Name = "Нуждае се от опитен стопанин", Description = "Има нужда от последователно възпитание." },
-        new() { Id = 11, Name = "Приучен на тоалетна", Description = "Ходи до тоалетна навън или в котешка тоалетна." },
-        new() { Id = 12, Name = "Гальовен", Description = "Търси ласка и близост с хората." },
-        new() { Id = 13, Name = "Плах", Description = "Нужно му е време да свикне с нови хора." },
-        new() { Id = 14, Name = "Може да остава сам", Description = "Спокойно изчаква, докато стопаните са на работа." },
-        new() { Id = 15, Name = "Нуждае се от специални грижи", Description = "Има здравословен проблем, който изисква внимание." },
+        new() { Id = 1, Name = "Разбира се с деца", Description = "Спокоен и търпелив в присъствието на деца.", IsMain = true },
+        new() { Id = 2, Name = "Разбира се с други кучета", Description = "Може да живее с друго куче в дома.", IsMain = true },
+        new() { Id = 3, Name = "Разбира се с котки", Description = "Не гони и не напада котки.", IsMain = true },
+        new() { Id = 4, Name = "Спокоен", Description = "Предпочита тишината и почивката.", IsMain = true },
+        new() { Id = 5, Name = "Игрив", Description = "Обича игри и играчки.", IsMain = true },
+        new() { Id = 6, Name = "Енергичен", Description = "Нуждае се от много движение всеки ден.", IsMain = true },
+        new() { Id = 7, Name = "Обича разходки", Description = "Радва се на дълги разходки навън.", IsMain = true },
+        new() { Id = 8, Name = "Приучен на каишка", Description = "Върви спокойно на каишка.", IsMain = true },
+        new() { Id = 9, Name = "Подходящ за апартамент", Description = "Чувства се добре и в по-малко пространство.", IsMain = true },
+        new() { Id = 10, Name = "Нуждае се от опитен стопанин", Description = "Има нужда от последователно възпитание.", IsMain = true },
+        new() { Id = 11, Name = "Приучен на тоалетна", Description = "Ходи до тоалетна навън или в котешка тоалетна.", IsMain = true },
+        new() { Id = 12, Name = "Гальовен", Description = "Търси ласка и близост с хората.", IsMain = true },
+        new() { Id = 13, Name = "Плах", Description = "Нужно му е време да свикне с нови хора.", IsMain = true },
+        new() { Id = 14, Name = "Може да остава сам", Description = "Спокойно изчаква, докато стопаните са на работа.", IsMain = true },
+        new() { Id = 15, Name = "Нуждае се от специални грижи", Description = "Има здравословен проблем, който изисква внимание.", IsMain = true },
     ];
 
     /// <summary>Тестов приют за разработка. Не е реален приют.</summary>

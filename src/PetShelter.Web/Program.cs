@@ -12,6 +12,7 @@ using PetShelter.Services.Images;
 using PetShelter.Services.Reports;
 using PetShelter.Services.Shelters;
 using PetShelter.Services.Staff;
+using PetShelter.Services.Traits;
 using PetShelter.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -93,6 +94,7 @@ builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
 builder.Services.AddScoped<IShelterService, ShelterService>();
 builder.Services.AddScoped<IShelterPanelService, ShelterPanelService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
+builder.Services.AddScoped<ITraitService, TraitService>();
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.
 builder.Services.AddScoped<IAnimalImageAnalyzer, FakeAnimalImageAnalyzer>();
