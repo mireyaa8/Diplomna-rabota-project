@@ -109,6 +109,12 @@ PetShelter.slnx
    dotnet user-secrets set "AdminUser:Password" "<ваша парола, поне 8 знака, с главна буква и цифра>"
    ```
 
+   За демо потребителите (по желание, само в Development) задайте една обща парола:
+
+   ```bash
+   dotnet user-secrets set "DemoUsers:Password" "<парола, поне 8 знака, с главна буква и цифра>"
+   ```
+
    Ако не използвате LocalDB, задайте и връзката към базата:
 
    ```bash
@@ -129,8 +135,12 @@ PetShelter.slnx
    ```
 
    При стартиране се създават ролите и администраторът от стъпка 2. В среда Development
-   (`SeedDemoData: true` в `appsettings.Development.json`) се добавят и 8 демо животни,
-   ако базата още няма животни. В Production демо данни не се добавят.
+   (`SeedDemoData: true` в `appsettings.Development.json`) се добавят и демо данни:
+   3 приюта (София, Пловдив, Варна), 20 животни със снимки и демо потребителите.
+   Снимките са от Wikimedia Commons със свободен лиценз; авторите и лицензите са в
+   [`wwwroot/images/demo/CREDITS.md`](src/PetShelter.Web/wwwroot/images/demo/CREDITS.md).
+   Добавя се само липсващото, така че по-стара база получава новите данни без дублиране.
+   В Production демо данни не се добавят.
 
 5. Тестове (unit и интеграционни; не изискват SQL Server):
 
@@ -157,6 +167,17 @@ PetShelter.slnx
 | Administrator | От User Secrets (`AdminUser:Email`, `AdminUser:Password`) при стартиране |
 | User | От страницата „Регистрация“ |
 | ShelterStaff | Потребител се регистрира, после администраторът го назначава: Админ панел → Служители |
+
+В Development, ако е зададено `DemoUsers:Password`, се създават и демо потребители
+(домейнът `.test` е запазен за тестове). Паролата е общата от User Secrets.
+
+| Имейл | Роля | Приют |
+| --- | --- | --- |
+| staff.sofia@petshelter.test | ShelterStaff | Демо приют – София |
+| staff.plovdiv@petshelter.test | ShelterStaff | Демо приют – Пловдив |
+| staff.varna@petshelter.test | ShelterStaff | Демо приют – Варна |
+| maria@petshelter.test | User | — |
+| georgi@petshelter.test | User | — |
 
 Реални пароли не се публикуват в хранилището.
 

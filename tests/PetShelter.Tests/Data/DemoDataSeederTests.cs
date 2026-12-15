@@ -62,19 +62,80 @@ public class DemoDataSeederTests
     }
 
     [Fact]
-    public async Task Seed_DatabaseWithAnimals_AddsNothing()
+    public async Task Seed_AddsDemoSheltersInSeveralCities()
     {
         await using var context = CreateContext();
+        await DemoDataSeeder.SeedAsync(context, Now);
+
+        var cities = await context.Shelters.Select(s => s.City).Distinct().ToListAsync();
+
+        Assert.True(cities.Count >= 3);
+        Assert.True(await context.Animals.Select(a => a.ShelterId).Distinct().CountAsync() >= 3);
+    }
+
+    [Fact]
+    public async Task Seed_EveryDemoAnimalHasMainImage()
+    {
+        await using var context = CreateContext();
+        await DemoDataSeeder.SeedAsync(context, Now);
+
+        var animals = await context.Animals.Include(a => a.Images).ToListAsync();
+
+        Assert.All(animals, a =>
+        {
+            var image = Assert.Single(a.Images);
+            Assert.True(image.IsMain);
+            Assert.StartsWith(DemoDataSeeder.ImagesFolder, image.Url);
+        });
+    }
+
+    [Fact]
+    public async Task Seed_OlderDemoDatabase_AddsOnlyMissingAnimalsAndImages()
+    {
+        await using var context = CreateContext();
+
+        // Животно от по-старата версия на демо данните: същото име в същия приют, но без снимка.
         context.Animals.Add(new Animal
         {
-            Name = "Истинско",
+            Name = "Рекс",
             SpeciesId = SeedData.DogSpeciesId,
-            ShelterId = 1,
-            Description = "Животно, добавено от служител на приюта.",
+            ShelterId = SeedData.Shelters[0].Id,
+            Description = "Добавено от по-стара версия на демо данните.",
         });
         await context.SaveChangesAsync();
 
+        int added = await DemoDataSeeder.SeedAsync(context, Now);
+
+        var rex = await context.Animals.Include(a => a.Images).SingleAsync(a => a.Name == "Рекс");
+        Assert.Single(rex.Images);
+        Assert.Equal(added + 1, await context.Animals.CountAsync());
+    }
+
+    [Fact]
+    public async Task Seed_MissingImageFile_AddsAnimalWithoutImageAndAttachesItLater()
+    {
+        await using var context = CreateContext();
+
+        // Първо стартиране: файлът на снимката на Рекс още липсва.
+        await DemoDataSeeder.SeedAsync(context, Now, file => file != "rex.jpg");
+        Assert.Empty((await context.Animals.Include(a => a.Images).SingleAsync(a => a.Name == "Рекс")).Images);
+
+        // Следващо стартиране: снимката вече е добавена в wwwroot.
+        await DemoDataSeeder.SeedAsync(context, Now, _ => true);
+        Assert.Single((await context.Animals.Include(a => a.Images).SingleAsync(a => a.Name == "Рекс")).Images);
+    }
+
+    [Fact]
+    public async Task Seed_DeletedDemoAnimal_IsNotAddedAgain()
+    {
+        await using var context = CreateContext();
+        await DemoDataSeeder.SeedAsync(context, Now);
+
+        var bela = await context.Animals.SingleAsync(a => a.Name == "Бела");
+        bela.IsDeleted = true;
+        await context.SaveChangesAsync();
+
         Assert.Equal(0, await DemoDataSeeder.SeedAsync(context, Now));
-        Assert.Equal(1, await context.Animals.CountAsync());
+        Assert.False(await context.Animals.AnyAsync(a => a.Name == "Бела"));
     }
 }

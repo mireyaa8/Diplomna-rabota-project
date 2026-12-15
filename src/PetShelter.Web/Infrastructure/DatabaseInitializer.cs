@@ -9,8 +9,8 @@ namespace PetShelter.Web.Infrastructure;
 
 /// <summary>
 /// При стартиране: прилага миграциите, създава ролите, (ако е настроен)
-/// първия администратор и (в Development) демо животните.
-/// Данните за администратора идват от User Secrets.
+/// първия администратор и (в Development) демо приютите, животните и потребителите.
+/// Паролите на администратора и на демо потребителите идват от User Secrets.
 /// </summary>
 public static class DatabaseInitializer
 {
@@ -29,18 +29,27 @@ public static class DatabaseInitializer
             return;
         }
 
-        await dbContext.Database.MigrateAsync();
 
         await SeedRolesAsync(services.GetRequiredService<RoleManager<IdentityRole>>());
         await SeedAdministratorAsync(services, logger);
 
-        // Демо животни — само ако SeedDemoData е включено (по подразбиране само в Development).
+        // Демо приюти, животни и потребители — само ако SeedDemoData е включено (по подразбиране само в Development).
         if (app.Configuration.GetValue<bool>("SeedDemoData"))
         {
-            int added = await DemoDataSeeder.SeedAsync(dbContext, DateTime.UtcNow);
+            string imagesFolder = Path.Combine(app.Environment.WebRootPath, "images", "demo");
+            int added = await DemoDataSeeder.SeedAsync(
+                dbContext,
+                DateTime.UtcNow,
+                fileName => File.Exists(Path.Combine(imagesFolder, fileName)));
             if (added > 0)
             {
                 logger.LogInformation("Добавени са {Count} демо животни.", added);
+            }
+
+            int users = await DemoUserSeeder.SeedAsync(services, logger);
+            if (users > 0)
+            {
+                logger.LogInformation("Добавени са {Count} демо потребители.", users);
             }
         }
     }
