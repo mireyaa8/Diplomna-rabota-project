@@ -42,4 +42,11 @@
             }
         });
     });
+
+    // ---------- Автоматично запазване ----------
+    // <select data-autosubmit> изпраща формата си веднага след избор,
+    // за да не се налага служителят да натиска „Запази“ за всеки ред.
+    document.querySelectorAll('select[data-autosubmit]').forEach((select) => {
+        select.addEventListener('change', () => select.form.requestSubmit());
+    });
 })();

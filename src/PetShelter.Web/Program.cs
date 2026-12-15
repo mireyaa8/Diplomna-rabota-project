@@ -91,6 +91,7 @@ builder.Services.AddScoped<IAnimalManagementService, AnimalManagementService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
 builder.Services.AddScoped<IShelterService, ShelterService>();
+builder.Services.AddScoped<IShelterPanelService, ShelterPanelService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.

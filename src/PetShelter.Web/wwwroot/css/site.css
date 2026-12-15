@@ -328,3 +328,26 @@ body {
         transform: none;
     }
 }
+
+/* ---------- Моят приют ---------- */
+.panel-thumb-cell {
+    width: 64px;
+}
+
+.panel-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+}
+
+.panel-thumb-empty {
+    background: var(--bs-light);
+    color: var(--bs-secondary);
+}
+
+.narrow-card {
+    max-width: 560px;
+}

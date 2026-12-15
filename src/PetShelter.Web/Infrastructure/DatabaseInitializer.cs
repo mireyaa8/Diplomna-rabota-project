@@ -29,6 +29,8 @@ public static class DatabaseInitializer
             return;
         }
 
+        // Прилага миграциите: при първо стартиране създава базата, после я обновява.
+        await dbContext.Database.MigrateAsync();
 
         await SeedRolesAsync(services.GetRequiredService<RoleManager<IdentityRole>>());
         await SeedAdministratorAsync(services, logger);

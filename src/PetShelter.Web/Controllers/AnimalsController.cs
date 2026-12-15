@@ -223,7 +223,11 @@ public class AnimalsController : Controller
         await managementService.DeleteAsync(id, cancellationToken);
 
         TempData["Success"] = "Животното беше премахнато от каталога.";
-        return RedirectToAction(nameof(Index));
+
+        // Служителят се връща към своя приют, администраторът — към каталога.
+        return User.IsInRole(RoleNames.ShelterStaff)
+            ? RedirectToAction(nameof(MyShelterController.Index), "MyShelter")
+            : RedirectToAction(nameof(Index));
     }
 
     /// <summary>Качване на една или няколко снимки. Всяка се проверява поотделно.</summary>

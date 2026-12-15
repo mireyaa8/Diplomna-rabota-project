@@ -1,0 +1,165 @@
+@using PetShelter.Services.Shelters
+@model ShelterPanelModel
+@{
+    ViewData["Title"] = "Моят приют";
+    var currentStatus = ViewData["Status"] as AnimalStatus?;
+    var searchTerm = ViewData["SearchTerm"] as string;
+
+    var tabs = new (AnimalStatus? Status, string Label, int Count)[]
+    {
+        (null, "Всички", Model.TotalAnimals),
+        (AnimalStatus.Available, AnimalStatus.Available.ToDisplay(), Model.AvailableAnimals),
+        (AnimalStatus.Reserved, AnimalStatus.Reserved.ToDisplay(), Model.ReservedAnimals),
+        (AnimalStatus.Adopted, AnimalStatus.Adopted.ToDisplay(), Model.AdoptedAnimals),
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-0">@Model.Name</h1>
+        <p class="text-muted mb-0"><i class="bi bi-geo-alt" aria-hidden="true"></i> @Model.Address, @Model.City</p>
+    </div>
+    <a asp-controller="Animals" asp-action="Create" class="btn btn-accent btn-lg">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Добави животно
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card p-3 rounded-4">
+            <div class="text-muted small">Всички животни</div>
+            <div class="stat-value">@Model.TotalAnimals</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card p-3 rounded-4">
+            <div class="text-muted small">Търсят дом</div>
+            <div class="stat-value">@Model.AvailableAnimals</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card p-3 rounded-4">
+            <div class="text-muted small">Резервирани</div>
+            <div class="stat-value">@Model.ReservedAnimals</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card p-3 rounded-4">
+            <div class="text-muted small">Осиновени</div>
+            <div class="stat-value">@Model.AdoptedAnimals</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <ul class="nav nav-pills">
+        @foreach (var tab in tabs)
+        {
+            bool active = tab.Status == currentStatus;
+            <li class="nav-item">
+                <a class="nav-link @(active ? "active" : null)" aria-current="@(active ? "page" : null)"
+                   asp-action="Index" asp-route-status="@tab.Status" asp-route-searchTerm="@searchTerm">
+                    @tab.Label <span class="badge text-bg-light">@tab.Count</span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    <form method="get" asp-action="Index" class="d-flex gap-2" role="search">
+        @if (currentStatus.HasValue)
+        {
+            <input type="hidden" name="status" value="@currentStatus" />
+        }
+        <label for="searchTerm" class="visually-hidden">Търси по име</label>
+        <input id="searchTerm" name="searchTerm" value="@searchTerm" class="form-control" placeholder="Търси по име" maxlength="50" />
+        <button type="submit" class="btn btn-outline-dark"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Търси</span></button>
+    </form>
+</div>
+
+@if (Model.Animals.Count == 0)
+{
+    <div class="form-card rounded-4 p-4 text-center text-muted">
+        @if (Model.TotalAnimals == 0)
+        {
+            <p class="mb-3">В приюта още няма животни.</p>
+            <a asp-controller="Animals" asp-action="Create" class="btn btn-accent">Добави първото животно</a>
+        }
+        else
+        {
+            <p class="mb-0">Няма животни, които отговарят на търсенето.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="table-responsive form-card rounded-4">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col"><span class="visually-hidden">Снимка</span></th>
+                    <th scope="col">Име</th>
+                    <th scope="col">Вид</th>
+                    <th scope="col">Добавено</th>
+                    <th scope="col">Статус</th>
+                    <th scope="col"><span class="visually-hidden">Действия</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var animal in Model.Animals)
+                {
+                    <tr>
+                        <td class="panel-thumb-cell">
+                            @if (animal.MainImageUrl is not null)
+                            {
+                                <img src="@animal.MainImageUrl" alt="" class="panel-thumb rounded-3" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="panel-thumb panel-thumb-empty rounded-3" title="Няма снимка"><i class="bi bi-camera" aria-hidden="true"></i></span>
+                            }
+                        </td>
+                        <td class="fw-semibold">
+                            <a asp-controller="Animals" asp-action="Details" asp-route-id="@animal.Id" class="text-reset">@animal.Name</a>
+                        </td>
+                        <td>@animal.Species@(animal.Breed is not null ? $" · {animal.Breed}" : null)</td>
+                        <td class="text-nowrap">@animal.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <form method="post" asp-action="ChangeStatus" asp-route-id="@animal.Id"
+                                  asp-route-filter="@currentStatus" asp-route-searchTerm="@searchTerm" class="d-flex gap-1">
+                                <label for="status-@animal.Id" class="visually-hidden">Статус на @animal.Name</label>
+                                <select id="status-@animal.Id" name="status" class="form-select form-select-sm" data-autosubmit>
+                                    @foreach (var s in Enum.GetValues<AnimalStatus>())
+                                    {
+                                        <option value="@s" selected="@(s == animal.Status)">@s.ToDisplay()</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-outline-dark btn-sm" title="Запази статуса">
+                                    <i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Запази</span>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="Animals" asp-action="Edit" asp-route-id="@animal.Id" class="btn btn-outline-dark btn-sm">
+                                <i class="bi bi-pencil" aria-hidden="true"></i> Редактирай
+                            </a>
+                            <a asp-controller="Animals" asp-action="Delete" asp-route-id="@animal.Id" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Премахни @animal.Name</span>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.Colleagues.Count > 0)
+{
+    <h2 class="h5 fw-bold mt-5 mb-3">Служители на приюта</h2>
+    <ul class="list-unstyled mb-0">
+        @foreach (var colleague in Model.Colleagues)
+        {
+            <li class="mb-1"><i class="bi bi-person" aria-hidden="true"></i> @colleague.FullName <span class="text-muted small">(@colleague.Email)</span></li>
+        }
+    </ul>
+}

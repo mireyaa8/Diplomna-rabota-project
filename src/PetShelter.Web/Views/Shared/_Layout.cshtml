@@ -28,6 +28,14 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Animals" asp-action="Index">Осинови</a>
                         </li>
+                        @if (User.IsInRole(RoleNames.ShelterStaff))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="MyShelter" asp-action="Index">
+                                    <i class="bi bi-house-heart" aria-hidden="true"></i> Моят приют
+                                </a>
+                            </li>
+                        }
                         @if (User.IsInRole(RoleNames.Administrator))
                         {
                             <li class="nav-item">

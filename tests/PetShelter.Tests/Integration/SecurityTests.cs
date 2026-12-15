@@ -53,6 +53,37 @@ public class SecurityTests : IClassFixture<AuthenticatedWebApplicationFactory>
     }
 
     [Fact]
+    public async Task MyShelter_StaffWithoutShelter_SeesExplanation()
+    {
+        var client = factory.CreateClientWithRole(RoleNames.ShelterStaff);
+
+        var response = await client.GetAsync("/MyShelter");
+        string html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Още не сте назначен към приют", html);
+    }
+
+    [Theory]
+    [InlineData(RoleNames.User)]
+    [InlineData(RoleNames.Administrator)]
+    public async Task MyShelter_OtherRoles_AreForbidden(string role)
+    {
+        var response = await factory.CreateClientWithRole(role).GetAsync("/MyShelter");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task MyShelter_AnonymousUser_IsRedirectedToLogin()
+    {
+        var response = await factory.CreateClientWithoutRedirects().GetAsync("/MyShelter");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("/Identity/Account/Login", response.Headers.Location?.ToString());
+    }
+
+    [Fact]
     public async Task AdminDashboard_AnonymousUser_IsStillRedirectedToLogin()
     {
         var client = factory.CreateClientWithoutRedirects();
