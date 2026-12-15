@@ -29,6 +29,7 @@
                     <i class="bi bi-crosshair" aria-hidden="true"></i> Използвай моето местоположение
                 </button>
                 <p class="small text-muted mb-2" data-locate-status role="status"></p>
+                <partial name="_LocationPicker" model="@(("#Form_Latitude", "#Form_Longitude"))" />
                 <div class="row g-2">
                     <div class="col-sm-6">
                         <label asp-for="Form.Latitude" class="form-label small"></label>
@@ -87,4 +88,6 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/report-form.js" asp-append-version="true"></script>
+    <script src="~/js/location-picker.js" asp-append-version="true"></script>
+    <partial name="_GoogleMapsScript" />
 }

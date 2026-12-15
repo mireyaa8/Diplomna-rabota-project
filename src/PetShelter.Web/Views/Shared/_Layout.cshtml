@@ -33,6 +33,11 @@
                                 <i class="bi bi-megaphone" aria-hidden="true"></i> Подай сигнал
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Map" asp-action="Index">
+                                <i class="bi bi-map" aria-hidden="true"></i> Карта
+                            </a>
+                        </li>
                         @if (User.IsInRole(RoleNames.ShelterStaff))
                         {
                             <li class="nav-item">

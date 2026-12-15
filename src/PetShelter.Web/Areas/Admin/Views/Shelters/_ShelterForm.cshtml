@@ -18,6 +18,9 @@
         <input asp-for="Address" class="form-control" />
         <span asp-validation-for="Address" class="text-danger small"></span>
     </div>
+    <div class="col-12">
+        <partial name="_LocationPicker" model="@(("#Latitude", "#Longitude"))" />
+    </div>
     <div class="col-sm-6">
         <label asp-for="Latitude" class="form-label"></label>
         <input asp-for="Latitude" class="form-control" type="number" step="0.000001" />
@@ -31,7 +34,7 @@
     <div class="col-12">
         <p class="form-text mb-0">
             Координатите се използват, за да се избере най-близкият приют при сигнал.
-            Можете да ги вземете от OpenStreetMap: десен бутон върху мястото → „Показване на адреса“.
+            Посочете мястото на картата или ги копирайте от Google Maps: десен бутон върху мястото → координатите.
         </p>
     </div>
     <div class="col-sm-6">

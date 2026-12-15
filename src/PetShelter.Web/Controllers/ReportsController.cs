@@ -7,6 +7,7 @@ using PetShelter.Services.Animals;
 using PetShelter.Services.Images;
 using PetShelter.Services.Reports;
 using PetShelter.Services.Traits;
+using PetShelter.Web.Infrastructure;
 using PetShelter.Web.Models.Reports;
 
 namespace PetShelter.Web.Controllers;
@@ -41,10 +42,12 @@ public class ReportsController : Controller
     }
 
     [HttpGet]
+    [UsesGoogleMaps]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
         => View(new StrayReportFormViewModel { Options = await animalService.GetFilterOptionsAsync(cancellationToken) });
 
     [HttpPost]
+    [UsesGoogleMaps]
     public async Task<IActionResult> Create(StrayReportFormViewModel model, CancellationToken cancellationToken)
     {
         string? userId = userManager.GetUserId(User);

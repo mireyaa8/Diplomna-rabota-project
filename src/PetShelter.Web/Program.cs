@@ -9,6 +9,7 @@ using PetShelter.Services.Admin;
 using PetShelter.Services.Ai;
 using PetShelter.Services.Animals;
 using PetShelter.Services.Images;
+using PetShelter.Services.Map;
 using PetShelter.Services.Reports;
 using PetShelter.Services.Shelters;
 using PetShelter.Services.Staff;
@@ -96,6 +97,8 @@ builder.Services.AddScoped<IShelterPanelService, ShelterPanelService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<ITraitService, TraitService>();
 builder.Services.AddScoped<IStrayReportService, StrayReportService>();
+builder.Services.AddScoped<IMapService, MapService>();
+builder.Services.Configure<GoogleMapsOptions>(builder.Configuration.GetSection(GoogleMapsOptions.SectionName));
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.
 builder.Services.AddScoped<IAnimalImageAnalyzer, FakeAnimalImageAnalyzer>();

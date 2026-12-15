@@ -14,16 +14,29 @@ public class SecurityHeadersMiddleware
         "script-src 'self' https://cdn.jsdelivr.net; " +
         "style-src 'self' https://cdn.jsdelivr.net; " +
         "font-src 'self' https://cdn.jsdelivr.net; " +
-        "img-src 'self' data: https://*.tile.openstreetmap.org; " +
+        "img-src 'self' data:; " +
         "connect-src 'self'; " +
         "frame-ancestors 'none'; " +
         "form-action 'self'; " +
         "base-uri 'self'; " +
         "object-src 'none'";
 
+    // Допълнения само за страниците с Google Maps (вж. UsesGoogleMapsAttribute), по списъка
+    // в документацията на Google („Content Security Policy guide“). Картата сама създава
+    // стилове в страницата, затова там се позволяват вградени стилове — но не и вградени скриптове.
+    private static readonly Dictionary<string, string> GoogleMapsSources = new()
+    {
+        ["script-src"] = "https://*.googleapis.com https://*.gstatic.com *.google.com https://*.ggpht.com *.googleusercontent.com blob:",
+        ["style-src"] = "'unsafe-inline' https://fonts.googleapis.com",
+        ["font-src"] = "https://fonts.gstatic.com",
+        ["img-src"] = "https://*.googleapis.com https://*.gstatic.com *.google.com *.googleusercontent.com",
+        ["connect-src"] = "https://*.googleapis.com *.google.com https://*.gstatic.com data: blob:",
+    };
+
     private readonly RequestDelegate next;
     private readonly bool isDevelopment;
     private readonly string contentSecurityPolicy;
+    private readonly string googleMapsContentSecurityPolicy;
 
     public SecurityHeadersMiddleware(RequestDelegate next, IWebHostEnvironment environment)
     {
@@ -34,6 +47,26 @@ public class SecurityHeadersMiddleware
         contentSecurityPolicy = environment.IsDevelopment()
             ? ContentSecurityPolicy.Replace("connect-src 'self'", "connect-src 'self' ws: wss:")
             : ContentSecurityPolicy;
+
+        googleMapsContentSecurityPolicy = AddGoogleMaps(contentSecurityPolicy);
+    }
+
+    /// <summary>Добавя адресите на Google към съответните правила и разрешава worker и frame от Google.</summary>
+    public static string AddGoogleMaps(string policy)
+    {
+        var directives = policy
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(directive =>
+            {
+                string name = directive.Split(' ')[0];
+                return GoogleMapsSources.TryGetValue(name, out string? extra) ? $"{directive} {extra}" : directive;
+            })
+            .ToList();
+
+        directives.Add("frame-src *.google.com");
+        directives.Add("worker-src blob:");
+
+        return string.Join("; ", directives);
     }
 
     public Task InvokeAsync(HttpContext context)
@@ -48,7 +81,8 @@ public class SecurityHeadersMiddleware
             bool isDeveloperErrorPage = isDevelopment && context.Response.StatusCode >= 500;
             if (!isDeveloperErrorPage)
             {
-                headers["Content-Security-Policy"] = contentSecurityPolicy;
+                bool usesGoogleMaps = context.Items.ContainsKey(UsesGoogleMapsAttribute.ItemKey);
+                headers["Content-Security-Policy"] = usesGoogleMaps ? googleMapsContentSecurityPolicy : contentSecurityPolicy;
             }
 
             // Браузърът не „отгатва“ типа на файла (напр. не изпълнява качен .jpg като скрипт).

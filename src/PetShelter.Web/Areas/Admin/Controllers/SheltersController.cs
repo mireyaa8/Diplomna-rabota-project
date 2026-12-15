@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using PetShelter.Data.Common;
 using PetShelter.Services.Shelters;
 
+using PetShelter.Web.Infrastructure;
+
 namespace PetShelter.Web.Areas.Admin.Controllers;
 
 /// <summary>Управление на приютите. Само за администратора.</summary>
@@ -22,9 +24,11 @@ public class SheltersController : Controller
         => View(await shelterService.GetAllAsync(cancellationToken));
 
     [HttpGet]
+    [UsesGoogleMaps]
     public IActionResult Create() => View(new ShelterFormModel());
 
     [HttpPost]
+    [UsesGoogleMaps]
     public async Task<IActionResult> Create(ShelterFormModel model, CancellationToken cancellationToken)
     {
         await ValidateAsync(model, null, cancellationToken);
@@ -41,6 +45,7 @@ public class SheltersController : Controller
     }
 
     [HttpGet]
+    [UsesGoogleMaps]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var model = await shelterService.GetForEditAsync(id, cancellationToken);
@@ -48,6 +53,7 @@ public class SheltersController : Controller
     }
 
     [HttpPost]
+    [UsesGoogleMaps]
     public async Task<IActionResult> Edit(int id, ShelterFormModel model, CancellationToken cancellationToken)
     {
         await ValidateAsync(model, id, cancellationToken);

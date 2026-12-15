@@ -1,0 +1,14 @@
+@using Microsoft.Extensions.Options
+@using PetShelter.Web.Infrastructure
+@inject IOptions<GoogleMapsOptions> MapsOptions
+@*
+    Зарежда Google Maps JavaScript API. Ключът идва от настройките (User Secrets), а не от кода.
+    Ключът на Maps JavaScript API винаги се вижда в страницата — затова в Google Cloud
+    той трябва да е ограничен до адреса на сайта (HTTP referrer) и само до Maps JavaScript API.
+    Функцията petShelterMapsReady е в map.js / location-picker.js и се извиква, когато картата е заредена.
+*@
+@if (MapsOptions.Value.IsConfigured)
+{
+    <script src="https://maps.googleapis.com/maps/api/js?key=@Uri.EscapeDataString(MapsOptions.Value.ApiKey!)&loading=async&libraries=marker&language=bg&region=BG&callback=petShelterMapsReady"
+            async></script>
+}

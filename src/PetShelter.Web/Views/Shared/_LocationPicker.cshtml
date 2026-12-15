@@ -1,0 +1,13 @@
+@using Microsoft.Extensions.Options
+@using PetShelter.Web.Infrastructure
+@model (string LatInput, string LngInput)
+@inject IOptions<GoogleMapsOptions> MapsOptions
+@* Карта за избор на място. Показва се само ако има ключ за Google Maps; иначе остават полетата за координати. *@
+@if (MapsOptions.Value.IsConfigured)
+{
+    <p class="small text-muted mb-1"><i class="bi bi-hand-index" aria-hidden="true"></i> Щракнете върху картата или преместете маркера.</p>
+    <div class="map-picker rounded-4 border mb-2" data-location-picker
+         data-lat-input="@Model.LatInput" data-lng-input="@Model.LngInput"
+         data-map-id="@MapsOptions.Value.MapId"
+         role="region" aria-label="Карта за избор на място"></div>
+}

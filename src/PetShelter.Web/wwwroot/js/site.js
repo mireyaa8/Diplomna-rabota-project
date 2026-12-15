@@ -50,3 +50,7 @@
         select.addEventListener('change', () => select.form.requestSubmit());
     });
 })();
+
+// Google Maps извиква тази функция, когато се зареди (параметърът callback в адреса на скрипта).
+// Тя само съобщава на map.js / location-picker.js, че картата е готова за използване.
+window.petShelterMapsReady = () => document.dispatchEvent(new Event('petshelter:maps-ready'));

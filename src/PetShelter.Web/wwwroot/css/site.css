@@ -374,3 +374,37 @@ body {
 .text-pre-line {
     white-space: pre-line;
 }
+
+/* ---------- Карта ---------- */
+.map-canvas {
+    height: 70vh;
+    min-height: 420px;
+    overflow: hidden;
+}
+
+.map-picker {
+    height: 300px;
+    overflow: hidden;
+}
+
+.map-info {
+    max-width: 240px;
+}
+
+.map-info-image {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+}
+
+.map-legend-dot {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+.map-legend-shelter { background: #198754; }
+.map-legend-new { background: #fd7e14; }
+.map-legend-in-progress { background: #0d6efd; }

@@ -151,4 +151,50 @@ public class SecurityTests : IClassFixture<AuthenticatedWebApplicationFactory>
         Assert.Contains("frame-ancestors 'none'", csp);
         Assert.DoesNotContain("unsafe-inline", csp);
     }
+
+    [Theory]
+    [InlineData("/Map")]
+    [InlineData("/Reports/Create")]
+    public async Task MapPages_AllowGoogleMapsButNoInlineScripts(string url)
+    {
+        var response = await factory.CreateClientWithRole(RoleNames.User).GetAsync(url);
+
+        string csp = response.Headers.GetValues("Content-Security-Policy").Single();
+        string scriptSrc = csp.Split(';').Select(d => d.Trim()).Single(d => d.StartsWith("script-src"));
+        Assert.Contains("https://*.googleapis.com", scriptSrc);
+        Assert.DoesNotContain("unsafe-inline", scriptSrc);
+        Assert.DoesNotContain("unsafe-eval", scriptSrc);
+        Assert.Contains("frame-ancestors 'none'", csp);
+    }
+
+    [Fact]
+    public async Task OtherPages_DoNotAllowGoogleMaps()
+    {
+        var response = await factory.CreateClient().GetAsync("/Animals");
+
+        Assert.DoesNotContain("googleapis", response.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
+    [Fact]
+    public async Task MapPage_WithoutApiKey_ShowsListInstead()
+    {
+        var response = await factory.CreateClient().GetAsync("/Map");
+        string html = System.Net.WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Интерактивната карта още не е настроена", html);
+        Assert.DoesNotContain("maps.googleapis.com/maps/api/js", html);
+    }
+
+    [Fact]
+    public async Task MapData_Anonymous_ReturnsSheltersAsJson()
+    {
+        var response = await factory.CreateClient().GetAsync("/Map/Data");
+        string json = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("\"shelters\":[{", json);
+        Assert.Contains("\"reports\":", json);
+    }
 }

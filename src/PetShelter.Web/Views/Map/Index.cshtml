@@ -1,0 +1,109 @@
+@using Microsoft.Extensions.Options
+@using PetShelter.Web.Infrastructure
+@using PetShelter.Web.Models.Map
+@model MapPageViewModel
+@inject IOptions<GoogleMapsOptions> MapsOptions
+@{
+    ViewData["Title"] = "Карта";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Карта на приютите и сигналите</h1>
+        <p class="text-muted mb-0">Вижте къде има приюти и къде наскоро са забелязани бездомни животни.</p>
+    </div>
+    <a asp-controller="Reports" asp-action="Create" class="btn btn-accent">
+        <i class="bi bi-megaphone" aria-hidden="true"></i> Подай сигнал
+    </a>
+</div>
+
+@if (Model.IsMapConfigured)
+{
+    <fieldset class="d-flex flex-wrap gap-3 mb-3" aria-label="Какво да се показва на картата">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="filter-shelters" data-map-filter="shelter" checked />
+            <label class="form-check-label" for="filter-shelters">
+                <span class="map-legend-dot map-legend-shelter" aria-hidden="true"></span> Приюти <span class="text-muted" data-map-count="shelter"></span>
+            </label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="filter-new" data-map-filter="New" checked />
+            <label class="form-check-label" for="filter-new">
+                <span class="map-legend-dot map-legend-new" aria-hidden="true"></span> Нови сигнали <span class="text-muted" data-map-count="New"></span>
+            </label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="filter-in-progress" data-map-filter="InProgress" checked />
+            <label class="form-check-label" for="filter-in-progress">
+                <span class="map-legend-dot map-legend-in-progress" aria-hidden="true"></span> Сигнали в процес <span class="text-muted" data-map-count="InProgress"></span>
+            </label>
+        </div>
+    </fieldset>
+
+    <div class="map-canvas rounded-4 border" data-map
+         data-map-url="@Url.Action("Data", "Map")"
+         data-map-id="@MapsOptions.Value.MapId"
+         role="region" aria-label="Карта на приютите и сигналите">
+        <p class="p-4 text-muted" data-map-loading>Зареждане на картата…</p>
+    </div>
+}
+else
+{
+    <div class="alert alert-info" role="status">
+        Интерактивната карта още не е настроена (липсва ключ за Google Maps), затова точките са показани като списък.
+        @if (User.IsInRole(RoleNames.Administrator))
+        {
+            <br /><span class="small">За администратора: добавете <code>GoogleMaps:ApiKey</code> в User Secrets — вижте README.</span>
+        }
+    </div>
+
+    var data = Model.FallbackData!;
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h2 class="h5 fw-bold">Приюти (@data.Shelters.Count)</h2>
+            <ul class="list-group">
+                @foreach (var shelter in data.Shelters)
+                {
+                    <li class="list-group-item">
+                        <a asp-controller="Animals" asp-action="Index" asp-route-shelterId="@shelter.Id" class="fw-semibold">@shelter.Name</a>
+                        <div class="small text-muted">@shelter.Address, @shelter.City · @shelter.AvailableAnimals животни за осиновяване</div>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="col-lg-6">
+            <h2 class="h5 fw-bold">Отворени сигнали (@data.Reports.Count)</h2>
+            <ul class="list-group">
+                @foreach (var report in data.Reports)
+                {
+                    <li class="list-group-item d-flex justify-content-between gap-2">
+                        <span>
+                            @if (report.CanOpen)
+                            {
+                                <a asp-controller="Reports" asp-action="Details" asp-route-id="@report.Id">Сигнал №@report.Id</a>
+                            }
+                            else
+                            {
+                                <span>Сигнал №@report.Id</span>
+                            }
+                            <span class="small text-muted">· @(report.Species ?? "неизвестен вид") · @(report.Address ?? $"{report.Latitude:0.####}, {report.Longitude:0.####}")</span>
+                        </span>
+                        <span class="badge @report.Status.BadgeClass() align-self-center">@report.Status.ToDisplay()</span>
+                    </li>
+                }
+                @if (data.Reports.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Няма отворени сигнали.</li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.IsMapConfigured)
+    {
+        <script src="~/js/map.js" asp-append-version="true"></script>
+        <partial name="_GoogleMapsScript" />
+    }
+}
