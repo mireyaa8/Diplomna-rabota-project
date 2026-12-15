@@ -1,0 +1,99 @@
+@using PetShelter.Services.Reports
+@model StrayReportDetails
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = $"Сигнал №{Model.Id}";
+    string lat = Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    string lng = Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    bool canManage = false;
+    if (User.IsInRole(RoleNames.ShelterStaff) && Model.ShelterId is not null)
+    {
+        var user = await UserManager.GetUserAsync(User);
+        canManage = user?.ShelterId == Model.ShelterId;
+    }
+}
+
+<nav aria-label="Навигация" class="mb-3">
+    @if (canManage)
+    {
+        <a asp-controller="MyShelter" asp-action="Reports" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Сигнали към приюта</a>
+    }
+    else
+    {
+        <a asp-action="Mine" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Моите сигнали</a>
+    }
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <img src="@Model.ImageUrl" alt="Снимка към сигнал №@Model.Id" class="img-fluid rounded-4 w-100 report-detail-image" />
+    </div>
+
+    <div class="col-lg-6">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h1 class="h3 fw-bold mb-0">Сигнал №@Model.Id</h1>
+            <span class="badge @Model.Status.BadgeClass()">@Model.Status.ToDisplay()</span>
+        </div>
+        <p class="text-muted">
+            Подаден на @Model.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy HH:mm") от @Model.ReporterName
+            @if (Model.ResolvedOn is not null)
+            {
+                <br /><span>Приключен на @Model.ResolvedOn.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+            }
+        </p>
+
+        <dl class="row mb-3">
+            <dt class="col-sm-4">Вид</dt>
+            <dd class="col-sm-8">@(Model.Species ?? "Не е посочен")</dd>
+
+            <dt class="col-sm-4">Приют</dt>
+            <dd class="col-sm-8">@(Model.ShelterName ?? "Няма приют наблизо")</dd>
+
+            <dt class="col-sm-4">Място</dt>
+            <dd class="col-sm-8">
+                @if (Model.Address is not null)
+                {
+                    @Model.Address<br />
+                }
+                <a href="https://www.google.com/maps/search/?api=1&query=@lat,@lng" target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-map" aria-hidden="true"></i> Отвори в Google Maps
+                </a>
+                <span class="small text-muted">(@lat, @lng)</span>
+            </dd>
+        </dl>
+
+        @if (Model.Traits.Count > 0)
+        {
+            <h2 class="h6 fw-bold">Описание</h2>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @foreach (var trait in Model.Traits)
+                {
+                    <span class="chip">@trait</span>
+                }
+            </div>
+        }
+
+        @if (Model.Description is not null)
+        {
+            <p class="text-pre-line">@Model.Description</p>
+        }
+
+        @if (canManage)
+        {
+            <form method="post" asp-controller="MyShelter" asp-action="ChangeReportStatus" asp-route-id="@Model.Id"
+                  asp-route-returnToDetails="true" class="form-card rounded-4 p-3 mt-4">
+                <label for="report-status" class="form-label fw-semibold">Статус на сигнала</label>
+                <div class="d-flex gap-2">
+                    <select id="report-status" name="status" class="form-select">
+                        @foreach (var status in Enum.GetValues<StrayReportStatus>())
+                        {
+                            <option value="@status" selected="@(status == Model.Status)">@status.ToDisplay()</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-accent">Запази</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

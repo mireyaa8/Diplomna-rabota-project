@@ -19,9 +19,18 @@
         <h1 class="h3 fw-bold mb-0">@Model.Name</h1>
         <p class="text-muted mb-0"><i class="bi bi-geo-alt" aria-hidden="true"></i> @Model.Address, @Model.City</p>
     </div>
-    <a asp-controller="Animals" asp-action="Create" class="btn btn-accent btn-lg">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i> Добави животно
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Reports" class="btn btn-outline-dark btn-lg">
+            <i class="bi bi-megaphone" aria-hidden="true"></i> Сигнали
+            @if (ViewData["NewReports"] is int newReports && newReports > 0)
+            {
+                <span class="badge text-bg-warning">@newReports нови</span>
+            }
+        </a>
+        <a asp-controller="Animals" asp-action="Create" class="btn btn-accent btn-lg">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Добави животно
+        </a>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">

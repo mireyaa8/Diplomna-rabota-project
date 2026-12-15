@@ -75,6 +75,45 @@ public class SecurityTests : IClassFixture<AuthenticatedWebApplicationFactory>
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("/Reports/Create")]
+    [InlineData("/Reports/Mine")]
+    public async Task ReportPages_AnyLoggedInUser_ReturnsOk(string url)
+    {
+        var response = await factory.CreateClientWithRole(RoleNames.User).GetAsync(url);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/Reports/Create")]
+    [InlineData("/Reports/Mine")]
+    public async Task ReportPages_AnonymousUser_IsRedirectedToLogin(string url)
+    {
+        var response = await factory.CreateClientWithoutRedirects().GetAsync(url);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("/Identity/Account/Login", response.Headers.Location?.ToString());
+    }
+
+    [Fact]
+    public async Task ReportDetails_Unknown_Returns404()
+    {
+        var response = await factory.CreateClientWithRole(RoleNames.User).GetAsync("/Reports/Details/999999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ShelterReports_StaffWithoutShelter_SeesExplanation()
+    {
+        var response = await factory.CreateClientWithRole(RoleNames.ShelterStaff).GetAsync("/MyShelter/Reports");
+        string html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Още не сте назначен към приют", html);
+    }
+
     [Fact]
     public async Task MyShelter_AnonymousUser_IsRedirectedToLogin()
     {

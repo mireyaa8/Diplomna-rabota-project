@@ -19,7 +19,7 @@ public interface ITraitService
 
     Task<bool> SetMainAsync(int id, bool isMain, CancellationToken cancellationToken = default);
 
-    /// <summary>Изтрива черта, само ако не е закачена към животно. Връща грешка или null при успех.</summary>
+    /// <summary>Изтрива черта, само ако не е закачена към животно или сигнал. Връща грешка или null при успех.</summary>
     Task<string?> DeleteAsync(int id, CancellationToken cancellationToken = default);
 }
 
@@ -97,6 +97,11 @@ public class TraitService : ITraitService
         if (await dbContext.AnimalTraits.IgnoreQueryFilters().AnyAsync(at => at.PersonalityTraitId == id, cancellationToken))
         {
             return $"Чертата „{trait.Name}“ е избрана при животни и не може да се изтрие.";
+        }
+
+        if (await dbContext.StrayReportTraits.AnyAsync(rt => rt.PersonalityTraitId == id, cancellationToken))
+        {
+            return $"Чертата „{trait.Name}“ е отметната в сигнали и не може да се изтрие.";
         }
 
         dbContext.PersonalityTraits.Remove(trait);

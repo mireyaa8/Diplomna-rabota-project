@@ -43,11 +43,37 @@ public class StrayReportConfiguration : IEntityTypeConfiguration<StrayReport>
             .HasForeignKey(r => r.AssignedShelterId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder
+            .HasOne(r => r.Species)
+            .WithMany()
+            .HasForeignKey(r => r.SpeciesId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         // Връзка към самата таблица: сигнал → възможен оригинал.
         builder
             .HasOne(r => r.PossibleDuplicateOf)
             .WithMany()
             .HasForeignKey(r => r.PossibleDuplicateOfId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class StrayReportTraitConfiguration : IEntityTypeConfiguration<StrayReportTrait>
+{
+    public void Configure(EntityTypeBuilder<StrayReportTrait> builder)
+    {
+        builder.HasKey(rt => new { rt.StrayReportId, rt.PersonalityTraitId });
+
+        builder
+            .HasOne(rt => rt.StrayReport)
+            .WithMany(r => r.Traits)
+            .HasForeignKey(rt => rt.StrayReportId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder
+            .HasOne(rt => rt.PersonalityTrait)
+            .WithMany(t => t.StrayReports)
+            .HasForeignKey(rt => rt.PersonalityTraitId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

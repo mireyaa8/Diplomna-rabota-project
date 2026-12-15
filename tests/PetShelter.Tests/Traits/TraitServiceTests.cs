@@ -87,6 +87,21 @@ public class TraitServiceTests
     }
 
     [Fact]
+    public async Task Delete_TraitUsedInReport_IsKept()
+    {
+        await using var context = TestData.CreateContext();
+        var user = new ApplicationUser { UserName = "u@test.bg", FirstName = "М", LastName = "И" };
+        context.Users.Add(user);
+        var report = new StrayReport { Reporter = user, ImageUrl = "/uploads/reports/a.jpg", Latitude = 42.7, Longitude = 23.3 };
+        report.Traits.Add(new StrayReportTrait { PersonalityTraitId = 2 });
+        context.StrayReports.Add(report);
+        await context.SaveChangesAsync();
+
+        Assert.NotNull(await new TraitService(context).DeleteAsync(2));
+        Assert.True(await context.PersonalityTraits.AnyAsync(t => t.Id == 2));
+    }
+
+    [Fact]
     public async Task Delete_TraitOfDeletedAnimal_IsKept()
     {
         await using var context = TestData.CreateContext();

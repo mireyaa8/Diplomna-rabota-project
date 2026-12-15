@@ -13,7 +13,8 @@ public class AccountRateLimitOptions
 }
 
 /// <summary>
-/// Ограничава опитите за вход, регистрация и смяна на забравена парола от един IP адрес.
+/// Ограничава опитите за вход, регистрация и смяна на забравена парола от един IP адрес,
+/// както и подаването на сигнали (всеки сигнал качва снимка).
 /// Така отгатването на пароли с програма („brute force“) и масовото създаване на профили
 /// стават много бавни. Обикновеното разглеждане на сайта не се ограничава.
 /// </summary>
@@ -24,6 +25,7 @@ public static class RateLimitingSetup
         "/Identity/Account/Login",
         "/Identity/Account/Register",
         "/Identity/Account/ForgotPassword",
+        "/Reports/Create", // сигналите със снимки — да не се пълни сървърът с масови заявки
     ];
 
     public static IServiceCollection AddAccountRateLimiting(this IServiceCollection services, IConfiguration configuration)

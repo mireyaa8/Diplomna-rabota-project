@@ -53,6 +53,8 @@ public class RateLimitingTests : IClassFixture<LowRateLimitWebApplicationFactory
     [InlineData("POST", "/Identity/Account/Login", true)]
     [InlineData("POST", "/identity/account/register", true)]
     [InlineData("POST", "/Identity/Account/ForgotPassword", true)]
+    [InlineData("POST", "/Reports/Create", true)]
+    [InlineData("GET", "/Reports/Create", false)]
     [InlineData("GET", "/Identity/Account/Login", false)]
     [InlineData("POST", "/Home/Index", false)]
     public void IsProtectedRequest_OnlyAccountFormPosts(string method, string path, bool expected)

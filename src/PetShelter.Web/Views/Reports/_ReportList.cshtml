@@ -1,0 +1,35 @@
+@using PetShelter.Services.Reports
+@model IReadOnlyList<StrayReportListItem>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    @foreach (var report in Model)
+    {
+        <div class="col">
+            <a asp-controller="Reports" asp-action="Details" asp-route-id="@report.Id"
+               class="form-card d-block rounded-4 overflow-hidden text-reset text-decoration-none h-100">
+                <img src="@report.ImageUrl" alt="Снимка към сигнал №@report.Id" class="report-card-image" loading="lazy" />
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                        <span class="fw-semibold">Сигнал №@report.Id</span>
+                        <span class="badge @report.Status.BadgeClass()">@report.Status.ToDisplay()</span>
+                    </div>
+                    <div class="small text-muted">
+                        @report.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        @if (report.Species is not null)
+                        {
+                            <span>· @report.Species</span>
+                        }
+                    </div>
+                    @if (report.Address is not null)
+                    {
+                        <div class="small mt-1"><i class="bi bi-geo-alt" aria-hidden="true"></i> @report.Address</div>
+                    }
+                    @if (report.ShelterName is not null)
+                    {
+                        <div class="small mt-1"><i class="bi bi-house-heart" aria-hidden="true"></i> @report.ShelterName</div>
+                    }
+                </div>
+            </a>
+        </div>
+    }
+</div>

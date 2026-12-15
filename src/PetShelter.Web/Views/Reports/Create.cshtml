@@ -1,0 +1,90 @@
+@using PetShelter.Web.Models.Reports
+@model StrayReportFormViewModel
+@{
+    ViewData["Title"] = "Подай сигнал";
+}
+
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Сигнал за бездомно животно</h1>
+    <p class="text-muted mb-0">Снимайте животното и посочете къде е. Сигналът отива автоматично в най-близкия приют.</p>
+</div>
+
+<form method="post" asp-action="Create" enctype="multipart/form-data" class="form-card p-4 rounded-4" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <label for="Photo" class="form-label fw-semibold">Снимка <span class="text-danger" aria-hidden="true">*</span></label>
+            <input id="Photo" name="Photo" type="file" class="form-control" accept="image/jpeg,image/png,image/webp"
+                   data-photo-input aria-describedby="photo-help" required />
+            <div id="photo-help" class="form-text">JPG, PNG или WebP, до 5 MB.</div>
+            <span asp-validation-for="Photo" class="text-danger small"></span>
+            <img src="" alt="Преглед на избраната снимка" class="report-photo-preview rounded-4 mt-3 d-none" data-photo-preview />
+        </div>
+
+        <div class="col-lg-7">
+            <fieldset class="mb-3">
+                <legend class="form-label fw-semibold fs-6">Къде е животното? <span class="text-danger" aria-hidden="true">*</span></legend>
+                <button type="button" class="btn btn-outline-dark mb-2" data-locate-button>
+                    <i class="bi bi-crosshair" aria-hidden="true"></i> Използвай моето местоположение
+                </button>
+                <p class="small text-muted mb-2" data-locate-status role="status"></p>
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <label asp-for="Form.Latitude" class="form-label small"></label>
+                        <input asp-for="Form.Latitude" type="number" step="any" class="form-control" data-latitude placeholder="42.6977" />
+                        <span asp-validation-for="Form.Latitude" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Form.Longitude" class="form-label small"></label>
+                        <input asp-for="Form.Longitude" type="number" step="any" class="form-control" data-longitude placeholder="23.3219" />
+                        <span asp-validation-for="Form.Longitude" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Form.Address" class="form-label small"></label>
+                        <input asp-for="Form.Address" class="form-control" placeholder="Например: до спирката на бул. „Витоша“ 100" />
+                        <span asp-validation-for="Form.Address" class="text-danger small"></span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="mb-3">
+                <label asp-for="Form.SpeciesId" class="form-label fw-semibold"></label>
+                <select asp-for="Form.SpeciesId" class="form-select"
+                        asp-items="@(new SelectList(Model.Options.Species, nameof(SelectOption.Id), nameof(SelectOption.Name)))">
+                    <option value="">Не знам</option>
+                </select>
+                <span asp-validation-for="Form.SpeciesId" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <partial name="_TraitPicker" model="@(new TraitPickerModel(
+                Legend: "Как изглежда и как се държи?",
+                IdsFieldName: "Form.TraitIds",
+                NewTraitsFieldName: "Form.NewTraits",
+                Traits: Model.Options.Traits,
+                SelectedIds: Model.Form.TraitIds,
+                NewTraits: Model.Form.NewTraits))" />
+            <span asp-validation-for="Form.TraitIds" class="text-danger small"></span>
+            <span asp-validation-for="Form.NewTraits" class="text-danger small"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Form.Description" class="form-label fw-semibold"></label>
+            <textarea asp-for="Form.Description" rows="3" class="form-control"
+                      placeholder="Например: куца с предния крак, има червен нашийник, стои до входа на парка."></textarea>
+            <span asp-validation-for="Form.Description" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-accent"><i class="bi bi-send" aria-hidden="true"></i> Изпрати сигнала</button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/report-form.js" asp-append-version="true"></script>
+}

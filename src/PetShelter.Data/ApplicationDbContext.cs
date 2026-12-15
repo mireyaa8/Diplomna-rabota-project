@@ -22,6 +22,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<AnimalImage> AnimalImages => Set<AnimalImage>();
     public DbSet<PersonalityTrait> PersonalityTraits => Set<PersonalityTrait>();
     public DbSet<AnimalTrait> AnimalTraits => Set<AnimalTrait>();
+
+    public DbSet<StrayReportTrait> StrayReportTraits => Set<StrayReportTrait>();
     public DbSet<AdoptionRequest> AdoptionRequests => Set<AdoptionRequest>();
     public DbSet<StrayReport> StrayReports => Set<StrayReport>();
     public DbSet<Notification> Notifications => Set<Notification>();

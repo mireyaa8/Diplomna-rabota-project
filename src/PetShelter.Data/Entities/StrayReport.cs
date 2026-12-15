@@ -16,6 +16,10 @@ public class StrayReport
     public string ReporterId { get; set; } = string.Empty;
     public ApplicationUser Reporter { get; set; } = null!;
 
+    /// <summary>Видът според подателя (по избор). AI анализът може да го потвърди.</summary>
+    public int? SpeciesId { get; set; }
+    public Species? Species { get; set; }
+
     [MaxLength(DescriptionMaxLength)]
     public string? Description { get; set; }
 
@@ -70,4 +74,7 @@ public class StrayReport
     public DateTime CreatedOn { get; set; } = DateTime.UtcNow;
 
     public DateTime? ResolvedOn { get; set; }
+
+    /// <summary>Описанията, отметнати от подателя (същите черти като при животните).</summary>
+    public ICollection<StrayReportTrait> Traits { get; set; } = new List<StrayReportTrait>();
 }

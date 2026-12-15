@@ -1,0 +1,22 @@
+@using PetShelter.Services.Reports
+@model IReadOnlyList<StrayReportListItem>
+@{
+    ViewData["Title"] = "Моите сигнали";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 fw-bold mb-0">Моите сигнали</h1>
+    <a asp-action="Create" class="btn btn-accent"><i class="bi bi-plus-lg" aria-hidden="true"></i> Нов сигнал</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="form-card rounded-4 p-4 text-center text-muted">
+        <p class="mb-3">Още не сте подали сигнал.</p>
+        <a asp-action="Create" class="btn btn-accent">Подай първия сигнал</a>
+    </div>
+}
+else
+{
+    <partial name="_ReportList" model="Model" />
+}

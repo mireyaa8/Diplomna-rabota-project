@@ -74,6 +74,24 @@ public static class DisplayNames
         _ => status.ToString(),
     };
 
+    public static string ToDisplay(this StrayReportStatus status) => status switch
+    {
+        StrayReportStatus.New => "Нов",
+        StrayReportStatus.InProgress => "В процес",
+        StrayReportStatus.Resolved => "Приключен",
+        StrayReportStatus.Rejected => "Отхвърлен",
+        _ => status.ToString(),
+    };
+
+    /// <summary>Цветът на етикета със статуса на сигнал.</summary>
+    public static string BadgeClass(this StrayReportStatus status) => status switch
+    {
+        StrayReportStatus.New => "text-bg-warning",
+        StrayReportStatus.InProgress => "text-bg-info",
+        StrayReportStatus.Resolved => "text-bg-success",
+        _ => "text-bg-secondary",
+    };
+
     public static string ToDisplay(this AgeGroup age) => age switch
     {
         AgeGroup.Young => "До 1 година",

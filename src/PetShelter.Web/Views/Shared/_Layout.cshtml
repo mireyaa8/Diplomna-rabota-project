@@ -28,6 +28,11 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Animals" asp-action="Index">Осинови</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Reports" asp-action="Create">
+                                <i class="bi bi-megaphone" aria-hidden="true"></i> Подай сигнал
+                            </a>
+                        </li>
                         @if (User.IsInRole(RoleNames.ShelterStaff))
                         {
                             <li class="nav-item">

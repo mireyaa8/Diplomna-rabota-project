@@ -1,0 +1,47 @@
+@using PetShelter.Services.Reports
+@model ShelterReportsModel
+@{
+    ViewData["Title"] = "Сигнали към приюта";
+    var currentStatus = ViewData["Status"] as StrayReportStatus?;
+
+    var tabs = new (StrayReportStatus? Status, string Label, int? Count)[]
+    {
+        (null, "Всички", null),
+        (StrayReportStatus.New, StrayReportStatus.New.ToDisplay(), Model.NewCount),
+        (StrayReportStatus.InProgress, StrayReportStatus.InProgress.ToDisplay(), Model.InProgressCount),
+        (StrayReportStatus.Resolved, StrayReportStatus.Resolved.ToDisplay(), null),
+        (StrayReportStatus.Rejected, StrayReportStatus.Rejected.ToDisplay(), null),
+    };
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Моят приют</a>
+    <h1 class="h3 fw-bold mb-1">Сигнали към приюта</h1>
+    <p class="text-muted mb-0">Сигналите идват автоматично от най-близките до приюта места.</p>
+</div>
+
+<ul class="nav nav-pills mb-3">
+    @foreach (var tab in tabs)
+    {
+        bool active = tab.Status == currentStatus;
+        <li class="nav-item">
+            <a class="nav-link @(active ? "active" : null)" aria-current="@(active ? "page" : null)"
+               asp-action="Reports" asp-route-status="@tab.Status">
+                @tab.Label
+                @if (tab.Count is int count)
+                {
+                    <span class="badge text-bg-light">@count</span>
+                }
+            </a>
+        </li>
+    }
+</ul>
+
+@if (Model.Reports.Count == 0)
+{
+    <div class="form-card rounded-4 p-4 text-center text-muted">Няма сигнали.</div>
+}
+else
+{
+    <partial name="~/Views/Reports/_ReportList.cshtml" model="Model.Reports" />
+}

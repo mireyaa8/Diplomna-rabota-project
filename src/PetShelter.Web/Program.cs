@@ -95,6 +95,7 @@ builder.Services.AddScoped<IShelterService, ShelterService>();
 builder.Services.AddScoped<IShelterPanelService, ShelterPanelService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<ITraitService, TraitService>();
+builder.Services.AddScoped<IStrayReportService, StrayReportService>();
 
 // Strategy: тестов анализатор, докато не бъде добавена истинската AI услуга.
 builder.Services.AddScoped<IAnimalImageAnalyzer, FakeAnimalImageAnalyzer>();

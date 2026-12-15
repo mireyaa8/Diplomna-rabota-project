@@ -25,4 +25,6 @@ public class PersonalityTrait
     public bool IsMain { get; set; }
 
     public ICollection<AnimalTrait> Animals { get; set; } = new List<AnimalTrait>();
+
+    public ICollection<StrayReportTrait> StrayReports { get; set; } = new List<StrayReportTrait>();
 }
