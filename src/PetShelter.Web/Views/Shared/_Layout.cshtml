@@ -1,3 +1,9 @@
+@{
+    // Подчертава в менюто страницата, на която е потребителят.
+    string? controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string? action = ViewContext.RouteData.Values["action"]?.ToString();
+    string? Active(string c, string? a = null) => controller == c && (a is null || action == a) ? "active" : null;
+}
 <!DOCTYPE html>
 <html lang="bg">
 <head>
@@ -6,15 +12,17 @@
     <title>@ViewData["Title"] – Приют за животни</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@fontsource-variable/nunito@5.3.1/index.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
-            <div class="container">
+    <header class="site-header">
+        <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-light site-nav">
+            <div class="container-fluid px-0">
                 <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-house-heart-fill text-accent"></i> Приют за животни
+                    <span class="brand-paw" aria-hidden="true"></span> Приют за животни
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Меню">
@@ -23,25 +31,27 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Начало</a>
+                            <a class="nav-link @Active("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Начало</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Animals" asp-action="Index">Осинови</a>
+                            <a class="nav-link @Active("Animals")" asp-area="" asp-controller="Animals" asp-action="Index">
+                                <i class="bi bi-heart" aria-hidden="true"></i> Осинови
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Reports" asp-action="Create">
+                            <a class="nav-link @Active("Reports", "Create")" asp-area="" asp-controller="Reports" asp-action="Create">
                                 <i class="bi bi-megaphone" aria-hidden="true"></i> Подай сигнал
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Map" asp-action="Index">
+                            <a class="nav-link @Active("Map")" asp-area="" asp-controller="Map" asp-action="Index">
                                 <i class="bi bi-map" aria-hidden="true"></i> Карта
                             </a>
                         </li>
                         @if (User.IsInRole(RoleNames.ShelterStaff))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="MyShelter" asp-action="Index">
+                                <a class="nav-link @Active("MyShelter")" asp-area="" asp-controller="MyShelter" asp-action="Index">
                                     <i class="bi bi-house-heart" aria-hidden="true"></i> Моят приют
                                 </a>
                             </li>
@@ -49,7 +59,9 @@
                         @if (User.IsInRole(RoleNames.Administrator))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Админ панел</a>
+                                <a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                    <i class="bi bi-speedometer2" aria-hidden="true"></i> Админ панел
+                                </a>
                             </li>
                         }
                     </ul>
@@ -57,6 +69,7 @@
                 </div>
             </div>
         </nav>
+        </div>
     </header>
 
     <main role="main" class="flex-grow-1">
@@ -81,9 +94,9 @@
 
     <partial name="_CookieConsentPartial" />
 
-    <footer class="border-top py-3 text-muted small">
-        <div class="container d-flex justify-content-between">
-            <span>&copy; @DateTime.Now.Year – Платформа за приют за животни</span>
+    <footer class="site-footer mt-5 py-4 small">
+        <div class="container d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <span><span class="footer-paws" aria-hidden="true"></span> &copy; @DateTime.Now.Year – Платформа за приют за животни. Направено с обич към животните.</span>
             <a asp-area="" asp-controller="Home" asp-action="Privacy">Поверителност</a>
         </div>
     </footer>

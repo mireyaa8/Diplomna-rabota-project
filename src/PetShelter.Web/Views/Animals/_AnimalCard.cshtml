@@ -10,7 +10,7 @@
             else
             {
                 <div class="animal-card-placeholder" aria-hidden="true">
-                    <i class="bi bi-heart"></i>
+                    <i class="bi bi-heart-fill"></i>
                 </div>
             }
             @if (Model.Status != AnimalStatus.Available)
@@ -19,7 +19,7 @@
             }
         </div>
         <div class="p-3">
-            <h3 class="h5 fw-bold mb-1">@Model.Name</h3>
+            <h3 class="animal-card-name fw-bold mb-1">@Model.Name</h3>
             <div class="text-muted small mb-2">
                 @Model.SpeciesName@(Model.BreedName is null ? "" : $" · {Model.BreedName}")
             </div>

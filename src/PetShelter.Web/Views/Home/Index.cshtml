@@ -21,7 +21,12 @@
             </div>
         </div>
         <div class="col-lg-5 text-center reveal reveal-delay">
-            <i class="bi bi-heart-pulse hero-icon" aria-hidden="true"></i>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-blob"></div>
+                <i class="bi bi-heart-fill hero-icon"></i>
+                <span class="hero-sticker hero-sticker-top"><i class="bi bi-house-heart"></i> Нов дом</span>
+                <span class="hero-sticker hero-sticker-bottom"><i class="bi bi-emoji-smile"></i> Нов приятел</span>
+            </div>
         </div>
     </div>
 </section>
@@ -30,7 +35,7 @@
 {
     <section class="mb-5" aria-labelledby="latestTitle">
         <div class="d-flex justify-content-between align-items-end mb-4 reveal">
-            <h2 id="latestTitle" class="h3 fw-bold mb-0">Търсят дом</h2>
+            <h2 id="latestTitle" class="h3 fw-bold mb-0 section-title">Търсят дом</h2>
             <a asp-controller="Animals" asp-action="Index" class="text-decoration-none">Виж всички <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
@@ -45,7 +50,7 @@
 }
 
 <section id="how-it-works" class="mb-5">
-    <h2 class="h3 fw-bold mb-4 reveal">Как работи платформата</h2>
+    <h2 class="h3 fw-bold mb-4 reveal section-title">Как работи платформата</h2>
     <div class="row g-4">
         <div class="col-md-4 reveal">
             <div class="feature-card h-100 p-4 rounded-4">
