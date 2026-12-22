@@ -13,6 +13,17 @@ public class AnimalFormViewModel
     [BindNever]
     public int? AnimalId { get; set; }
 
+    /// <summary>
+    /// Номерът на сигнала, от който приютът приема животното („Приеми в приюта“).
+    /// Идва от скрито поле във формата, затова контролерът проверява сигнала отново при запис.
+    /// </summary>
+    public int? FromReportId { get; set; }
+
+    /// <summary>Снимката от сигнала — показва се във формата и става първата снимка на животното.</summary>
+    [BindNever]
+    [ValidateNever]
+    public string? ReportImageUrl { get; set; }
+
     /// <summary>Само администраторът избира приюта; служителят работи в своя.</summary>
     [BindNever]
     public bool CanChooseShelter { get; set; }

@@ -371,6 +371,13 @@ body {
     object-fit: cover;
 }
 
+/* Снимката от сигнала във формата „Приеми в приюта“. */
+.report-accept-image {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+}
+
 .text-pre-line {
     white-space: pre-line;
 }

@@ -91,6 +91,17 @@ public class AnimalManagementService : IAnimalManagementService
             errors[nameof(AnimalFormModel.NewTraits)] = newTraitsError;
         }
 
+        // Полът и размерът са задължителни: „неизвестен“ пол или непознат размер не се приемат.
+        if (model.Gender is null or Gender.Unknown || !Enum.IsDefined(model.Gender.Value))
+        {
+            errors[nameof(AnimalFormModel.Gender)] = "Изберете пол.";
+        }
+
+        if (model.Size is null || !Enum.IsDefined(model.Size.Value))
+        {
+            errors[nameof(AnimalFormModel.Size)] = "Изберете размер.";
+        }
+
         if (model.PrimaryColor is null or AnimalColor.Unknown)
         {
             errors[nameof(AnimalFormModel.PrimaryColor)] = "Изберете основен цвят.";
@@ -168,7 +179,8 @@ public class AnimalManagementService : IAnimalManagementService
                 SpeciesId = a.SpeciesId,
                 BreedId = a.BreedId,
                 ShelterId = a.ShelterId,
-                Gender = a.Gender,
+                // Животно с „неизвестен“ пол трябва да се допълни при следващата редакция.
+                Gender = a.Gender == Gender.Unknown ? null : a.Gender,
                 Size = a.Size,
                 BirthDate = a.BirthDate,
                 AgeMode = a.BirthDate == null
@@ -349,8 +361,8 @@ public class AnimalManagementService : IAnimalManagementService
         animal.Name = model.Name.Trim();
         animal.SpeciesId = model.SpeciesId!.Value;
         animal.BreedId = model.BreedId;
-        animal.Gender = model.Gender;
-        animal.Size = model.Size;
+        animal.Gender = model.Gender!.Value;
+        animal.Size = model.Size!.Value;
         ApplyAge(model, animal);
         animal.PrimaryColor = model.PrimaryColor ?? AnimalColor.Unknown;
         animal.SecondaryColor = model.SecondaryColor is null or AnimalColor.Unknown ? null : model.SecondaryColor;

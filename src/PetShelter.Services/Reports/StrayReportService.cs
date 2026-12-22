@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PetShelter.Data;
 using PetShelter.Data.Entities;
 using PetShelter.Data.Enums;
+using PetShelter.Services.Animals;
 using PetShelter.Services.Helpers;
 using PetShelter.Services.Traits;
 
@@ -27,6 +28,18 @@ public interface IStrayReportService
 
     /// <summary>Сменя статуса на сигнал на приюта. False, ако сигналът не е на този приют.</summary>
     Task<bool> ChangeStatusAsync(int shelterId, int reportId, StrayReportStatus status, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Изтрива сигнала и връща адреса на снимката му (за да се изтрие и файлът)
+    /// или null, ако няма такъв сигнал. Кой има право да трие, се проверява в контролера.
+    /// </summary>
+    Task<string?> DeleteAsync(int reportId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Попълва формата за ново животно с данните от сигнала (вид, описание, черти), когато
+    /// приютът приема животното. Null, ако сигналът не е на приюта или вече е приключен.
+    /// </summary>
+    Task<AnimalFormModel?> CreateAnimalDraftAsync(int shelterId, int reportId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Сигнали за бездомни животни: подаване, насочване към приют и обработка от служителите.</summary>
@@ -200,6 +213,67 @@ public class StrayReportService : IStrayReportService
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return true;
+    }
+
+    public async Task<string?> DeleteAsync(int reportId, CancellationToken cancellationToken = default)
+    {
+        var report = await dbContext.StrayReports.FirstOrDefaultAsync(r => r.Id == reportId, cancellationToken);
+
+        if (report is null)
+        {
+            return null;
+        }
+
+        // Други сигнали може да сочат към този като „възможен повторен“. Връзката се маха,
+        // иначе базата не позволява изтриването (DeleteBehavior.Restrict).
+        var duplicates = await dbContext.StrayReports
+            .Where(r => r.PossibleDuplicateOfId == reportId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var duplicate in duplicates)
+        {
+            duplicate.PossibleDuplicateOfId = null;
+        }
+
+        // Чертите на сигнала (StrayReportTrait) се изтриват каскадно от базата.
+        dbContext.StrayReports.Remove(report);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return report.ImageUrl;
+    }
+
+    public async Task<AnimalFormModel?> CreateAnimalDraftAsync(
+        int shelterId,
+        int reportId,
+        CancellationToken cancellationToken = default)
+    {
+        var report = await dbContext.StrayReports
+            .AsNoTracking()
+            .Where(r => r.Id == reportId
+                && r.AssignedShelterId == shelterId
+                && (r.Status == StrayReportStatus.New || r.Status == StrayReportStatus.InProgress))
+            .Select(r => new
+            {
+                r.SpeciesId,
+                r.Description,
+                TraitIds = r.Traits.Select(t => t.PersonalityTraitId).ToList(),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (report is null)
+        {
+            return null;
+        }
+
+        // Името, полът, размерът, цветът и възрастта не са в сигнала — служителят ги попълва.
+        return new AnimalFormModel
+        {
+            ShelterId = shelterId,
+            SpeciesId = report.SpeciesId,
+            Description = report.Description ?? string.Empty,
+            TraitIds = report.TraitIds,
+            Status = AnimalStatus.Available,
+        };
     }
 
     /// <summary>Общата проекция за списъците: най-новите сигнали първи.</summary>

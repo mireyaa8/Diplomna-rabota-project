@@ -131,6 +131,39 @@ public class ReportsController : Controller
         return View(report);
     }
 
+    /// <summary>
+    /// Изтриване на сигнал. Може подателят (своя сигнал) и администраторът (всеки, напр. спам).
+    /// Изтрива се и снимката от диска.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var report = await reportService.GetDetailsAsync(id, cancellationToken);
+        if (report is null)
+        {
+            return NotFound();
+        }
+
+        bool isOwnReport = report.ReporterId == userManager.GetUserId(User);
+        if (!isOwnReport && !User.IsInRole(RoleNames.Administrator))
+        {
+            return Forbid();
+        }
+
+        string? imageUrl = await reportService.DeleteAsync(id, cancellationToken);
+        if (imageUrl is not null)
+        {
+            imageStorage.Delete(imageUrl);
+        }
+
+        TempData["Success"] = $"Сигнал №{id} е изтрит.";
+
+        // Подателят се връща към своите сигнали, а администраторът — към картата със сигналите.
+        return isOwnReport
+            ? RedirectToAction(nameof(Mine))
+            : RedirectToAction("Index", "Map");
+    }
+
     /// <summary>Сигнала виждат подателят, служителите на приюта, към който е насочен, и администраторът.</summary>
     private async Task<bool> CanViewAsync(StrayReportDetails report)
     {

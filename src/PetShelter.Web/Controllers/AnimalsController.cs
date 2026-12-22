@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PetShelter.Data.Common;
 using PetShelter.Data.Entities;
+using PetShelter.Data.Enums;
 using PetShelter.Services.Animals;
 using PetShelter.Services.Images;
+using PetShelter.Services.Reports;
 using PetShelter.Services.Traits;
 using PetShelter.Web.Models.Animals;
 
@@ -19,6 +21,7 @@ public class AnimalsController : Controller
     private readonly IFavoriteService favoriteService;
     private readonly IImageStorage imageStorage;
     private readonly ITraitService traitService;
+    private readonly IStrayReportService reportService;
     private readonly UserManager<ApplicationUser> userManager;
 
     public AnimalsController(
@@ -27,6 +30,7 @@ public class AnimalsController : Controller
         IFavoriteService favoriteService,
         IImageStorage imageStorage,
         ITraitService traitService,
+        IStrayReportService reportService,
         UserManager<ApplicationUser> userManager)
     {
         this.animalService = animalService;
@@ -34,6 +38,7 @@ public class AnimalsController : Controller
         this.favoriteService = favoriteService;
         this.imageStorage = imageStorage;
         this.traitService = traitService;
+        this.reportService = reportService;
         this.userManager = userManager;
     }
 
@@ -73,9 +78,13 @@ public class AnimalsController : Controller
         return View(animal);
     }
 
+    /// <summary>
+    /// Формата за ново животно. С <paramref name="fromReport"/> тя е попълнена от сигнал:
+    /// приютът приема животното от улицата и то влиза в каталога.
+    /// </summary>
     [Authorize(Roles = ManagerRoles)]
     [HttpGet]
-    public async Task<IActionResult> Create(CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(int? fromReport, CancellationToken cancellationToken)
     {
         var (isAdmin, shelterId) = await GetManagerContextAsync();
 
@@ -89,9 +98,37 @@ public class AnimalsController : Controller
         {
             Form = new AnimalFormModel { ShelterId = shelterId },
             CanChooseShelter = isAdmin,
-            Options = await animalService.GetFilterOptionsAsync(cancellationToken),
         };
 
+        if (fromReport is int reportId)
+        {
+            var report = await reportService.GetDetailsAsync(reportId, cancellationToken);
+
+            if (report?.ShelterId is not int reportShelterId)
+            {
+                return NotFound();
+            }
+
+            if (!await CanManageShelterAsync(reportShelterId))
+            {
+                return Forbid();
+            }
+
+            var draft = await reportService.CreateAnimalDraftAsync(reportShelterId, reportId, cancellationToken);
+
+            if (draft is null)
+            {
+                TempData["Error"] = "Сигналът вече е приключен и животното не може да се приеме отново.";
+                return RedirectToAction(nameof(ReportsController.Details), "Reports", new { id = reportId });
+            }
+
+            model.Form = draft;
+            model.FromReportId = reportId;
+            model.ReportImageUrl = report.ImageUrl;
+            model.CanChooseShelter = false;
+        }
+
+        model.Options = await animalService.GetFilterOptionsAsync(cancellationToken);
         return View(model);
     }
 
@@ -112,11 +149,38 @@ public class AnimalsController : Controller
             model.Form.ShelterId = shelterId;
         }
 
+        // Номерът на сигнала идва от скрито поле, затова сигналът се проверява отново.
+        StrayReportDetails? report = null;
+        if (model.FromReportId is int reportId)
+        {
+            report = await reportService.GetDetailsAsync(reportId, cancellationToken);
+
+            if (report?.ShelterId is not int reportShelterId)
+            {
+                return NotFound();
+            }
+
+            if (!await CanManageShelterAsync(reportShelterId))
+            {
+                return Forbid();
+            }
+
+            if (report.Status is not (StrayReportStatus.New or StrayReportStatus.InProgress))
+            {
+                TempData["Error"] = "Сигналът вече е приключен и животното не може да се приеме отново.";
+                return RedirectToAction(nameof(ReportsController.Details), "Reports", new { id = reportId });
+            }
+
+            // Животното отива в приюта, към който е насочен сигналът.
+            model.Form.ShelterId = reportShelterId;
+        }
+
         await ValidateFormAsync(model.Form, cancellationToken);
 
         if (!ModelState.IsValid)
         {
-            model.CanChooseShelter = isAdmin;
+            model.CanChooseShelter = isAdmin && report is null;
+            model.ReportImageUrl = report?.ImageUrl;
             model.Options = await animalService.GetFilterOptionsAsync(cancellationToken);
             return View(model);
         }
@@ -124,7 +188,23 @@ public class AnimalsController : Controller
         await AddNewTraitsAsync(model.Form, cancellationToken);
         int id = await managementService.CreateAsync(model.Form, cancellationToken);
 
-        TempData["Success"] = $"{model.Form.Name} беше добавен(а) в каталога.";
+        if (report is null)
+        {
+            TempData["Success"] = $"{model.Form.Name} беше добавен(а) в каталога.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        // Снимката от сигнала става първата (основната) снимка на животното.
+        string? imageUrl = await imageStorage.CopyAsync(report.ImageUrl, "animals", cancellationToken);
+        if (imageUrl is not null)
+        {
+            await managementService.AddImageAsync(id, imageUrl, cancellationToken);
+        }
+
+        // Животното е прието, затова сигналът се приключва.
+        await reportService.ChangeStatusAsync(report.ShelterId!.Value, report.Id, StrayReportStatus.Resolved, cancellationToken);
+
+        TempData["Success"] = $"{model.Form.Name} е приет(а) в приюта и вече е в каталога. Сигнал №{report.Id} е „Решен“.";
         return RedirectToAction(nameof(Details), new { id });
     }
 

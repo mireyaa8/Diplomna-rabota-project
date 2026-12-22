@@ -34,17 +34,41 @@ public class LocalImageStorage : IImageStorage
         return $"/{UploadsFolder}/{folder}/{fileName}";
     }
 
+    public async Task<string?> CopyAsync(string url, string folder, CancellationToken cancellationToken = default)
+    {
+        string? source = ResolveUploadPath(url);
+
+        if (source is null || !File.Exists(source))
+        {
+            return null;
+        }
+
+        await using var content = File.OpenRead(source);
+        return await SaveAsync(content, Path.GetExtension(source), folder, cancellationToken);
+    }
+
     public void Delete(string url)
     {
-        // Трием само файлове в папката uploads — никога извън нея.
+        string? fullPath = ResolveUploadPath(url);
+
+        if (fullPath is not null && File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+        }
+    }
+
+    /// <summary>
+    /// Пълният път до файла по адреса му или null, ако адресът сочи извън папката uploads.
+    /// Така никога не четем и не трием файлове извън нея.
+    /// </summary>
+    private string? ResolveUploadPath(string url)
+    {
         string relative = url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
         string uploadsRoot = Path.GetFullPath(Path.Combine(environment.WebRootPath, UploadsFolder));
         string fullPath = Path.GetFullPath(Path.Combine(environment.WebRootPath, relative));
 
-        if (fullPath.StartsWith(uploadsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
-            && File.Exists(fullPath))
-        {
-            File.Delete(fullPath);
-        }
+        return fullPath.StartsWith(uploadsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            ? fullPath
+            : null;
     }
 }

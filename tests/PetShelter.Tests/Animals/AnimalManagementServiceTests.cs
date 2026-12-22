@@ -43,6 +43,34 @@ public class AnimalManagementServiceTests
     }
 
     [Fact]
+    public async Task Validate_MissingGenderAndSize_ReturnsErrors()
+    {
+        await using var context = TestData.CreateContext();
+        var form = ValidForm();
+        form.Gender = null;
+        form.Size = null;
+
+        var errors = await CreateService(context).ValidateAsync(form);
+
+        Assert.True(errors.ContainsKey(nameof(AnimalFormModel.Gender)));
+        Assert.True(errors.ContainsKey(nameof(AnimalFormModel.Size)));
+    }
+
+    [Fact]
+    public async Task Validate_UnknownGenderOrInvalidSize_ReturnsErrors()
+    {
+        await using var context = TestData.CreateContext();
+        var form = ValidForm();
+        form.Gender = Gender.Unknown;
+        form.Size = (AnimalSize)99;
+
+        var errors = await CreateService(context).ValidateAsync(form);
+
+        Assert.True(errors.ContainsKey(nameof(AnimalFormModel.Gender)));
+        Assert.True(errors.ContainsKey(nameof(AnimalFormModel.Size)));
+    }
+
+    [Fact]
     public async Task Validate_SameSecondaryAndPrimaryColor_ReturnsError()
     {
         await using var context = TestData.CreateContext();

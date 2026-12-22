@@ -45,21 +45,25 @@
     <div class="col-sm-6 col-md-3">
         <label asp-for="Form.Gender" class="form-label"></label>
         <select asp-for="Form.Gender" class="form-select">
-            @foreach (var gender in Enum.GetValues<Gender>())
+            <option value="">Изберете пол</option>
+            @foreach (var gender in Enum.GetValues<Gender>().Where(g => g != Gender.Unknown))
             {
                 <option value="@gender">@gender.ToDisplay()</option>
             }
         </select>
+        <span asp-validation-for="Form.Gender" class="text-danger small"></span>
     </div>
 
     <div class="col-sm-6 col-md-3">
         <label asp-for="Form.Size" class="form-label"></label>
         <select asp-for="Form.Size" class="form-select">
+            <option value="">Изберете размер</option>
             @foreach (var size in Enum.GetValues<AnimalSize>())
             {
                 <option value="@size">@size.ToDisplay()</option>
             }
         </select>
+        <span asp-validation-for="Form.Size" class="text-danger small"></span>
     </div>
 
     <fieldset class="col-12 age-fieldset" data-age-fieldset>

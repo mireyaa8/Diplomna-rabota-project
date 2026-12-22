@@ -189,4 +189,68 @@ public class StrayReportServiceTests
         Assert.Equal(["Плах", "Нуждае се от специални грижи"], details.Traits);
         Assert.Null(await CreateService(context).GetDetailsAsync(999));
     }
+
+    [Fact]
+    public async Task Delete_RemovesReportReturnsImageAndClearsDuplicateLinks()
+    {
+        await using var context = TestData.CreateContext();
+        string userId = await AddUserAsync(context);
+        var service = CreateService(context);
+        int original = (await service.CreateAsync(ValidForm(), userId, "/uploads/reports/1.jpg")).Id;
+        int repeat = (await service.CreateAsync(ValidForm(), userId, "/uploads/reports/2.jpg")).Id;
+        (await context.StrayReports.SingleAsync(r => r.Id == repeat)).PossibleDuplicateOfId = original;
+        await context.SaveChangesAsync();
+
+        string? imageUrl = await service.DeleteAsync(original);
+
+        Assert.Equal("/uploads/reports/1.jpg", imageUrl);
+        var left = await context.StrayReports.SingleAsync();
+        Assert.Equal(repeat, left.Id);
+        Assert.Null(left.PossibleDuplicateOfId);
+    }
+
+    [Fact]
+    public async Task Delete_UnknownReport_ReturnsNull()
+    {
+        await using var context = TestData.CreateContext();
+
+        Assert.Null(await CreateService(context).DeleteAsync(999));
+    }
+
+    [Fact]
+    public async Task CreateAnimalDraft_OpenReport_CopiesSpeciesDescriptionAndTraits()
+    {
+        await using var context = TestData.CreateContext();
+        string userId = await AddUserAsync(context);
+        var service = CreateService(context);
+        int id = (await service.CreateAsync(ValidForm(), userId, "/uploads/reports/1.jpg")).Id;
+
+        var draft = await service.CreateAnimalDraftAsync(SeedData.Shelters[0].Id, id);
+
+        Assert.NotNull(draft);
+        Assert.Equal(SeedData.Shelters[0].Id, draft.ShelterId);
+        Assert.Equal(SeedData.DogSpeciesId, draft.SpeciesId);
+        Assert.Equal("Куца с предния крак.", draft.Description);
+        Assert.Equal([13, 15], draft.TraitIds.Order());
+        Assert.Equal(AnimalStatus.Available, draft.Status);
+
+        // Полът и размерът не са в сигнала: служителят трябва да ги избере.
+        Assert.Null(draft.Gender);
+        Assert.Null(draft.Size);
+    }
+
+    [Fact]
+    public async Task CreateAnimalDraft_ClosedReportOrOtherShelter_ReturnsNull()
+    {
+        await using var context = TestData.CreateContext();
+        string userId = await AddUserAsync(context);
+        int varnaId = await AddShelterAsync(context, "Варна", 43.2141, 27.9147);
+        var service = CreateService(context);
+        int id = (await service.CreateAsync(ValidForm(), userId, "/uploads/reports/1.jpg")).Id;
+
+        Assert.Null(await service.CreateAnimalDraftAsync(varnaId, id));
+
+        await service.ChangeStatusAsync(SeedData.Shelters[0].Id, id, StrayReportStatus.Resolved);
+        Assert.Null(await service.CreateAnimalDraftAsync(SeedData.Shelters[0].Id, id));
+    }
 }

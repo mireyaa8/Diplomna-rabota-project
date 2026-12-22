@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using PetShelter.Data;
 using PetShelter.Data.Common;
 using PetShelter.Data.Entities;
+using PetShelter.Data.Enums;
 using PetShelter.Data.Seeding;
 using PetShelter.Services.Images;
 
@@ -22,6 +23,18 @@ public class FakeImageStorage : IImageStorage
         string url = $"/uploads/{folder}/test-{Saved.Count + 1}{extension}";
         Saved.Add(url);
         return Task.FromResult(url);
+    }
+
+    public Task<string?> CopyAsync(string url, string folder, CancellationToken cancellationToken = default)
+    {
+        if (!Saved.Contains(url))
+        {
+            return Task.FromResult<string?>(null);
+        }
+
+        string copy = $"/uploads/{folder}/test-{Saved.Count + 1}{Path.GetExtension(url)}";
+        Saved.Add(copy);
+        return Task.FromResult<string?>(copy);
     }
 
     public void Delete(string url) => Saved.Remove(url);
@@ -155,5 +168,161 @@ public class ReportSubmissionTests : IClassFixture<ReportsWebApplicationFactory>
         var response = await factory.CreateClientWithRole(RoleNames.User).GetAsync($"/Reports/Details/{id}");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    private async Task<int> AddReportAsync(string reporterId, string imageUrl)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var report = new StrayReport { ReporterId = reporterId, ImageUrl = imageUrl, Latitude = 42.7, Longitude = 23.3 };
+        db.StrayReports.Add(report);
+        await db.SaveChangesAsync();
+        return report.Id;
+    }
+
+    private async Task<bool> ReportExistsAsync(int id)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        return await db.StrayReports.AnyAsync(r => r.Id == id);
+    }
+
+    [Fact]
+    public async Task Delete_OwnReport_RemovesReportAndPhoto()
+    {
+        await factory.EnsureTestUserAsync();
+        string imageUrl = "/uploads/reports/own-delete.jpg";
+        factory.Images.Saved.Add(imageUrl);
+        int id = await AddReportAsync("test-user", imageUrl);
+        var client = factory.CreateClientWithRole(RoleNames.User);
+        string token = await GetAntiforgeryTokenAsync(client);
+
+        var response = await client.PostAsync(
+            $"/Reports/Delete/{id}",
+            new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/Reports/Mine", response.Headers.Location!.ToString());
+        Assert.False(await ReportExistsAsync(id));
+        Assert.DoesNotContain(imageUrl, factory.Images.Saved);
+    }
+
+    [Fact]
+    public async Task Delete_OtherUsersReport_IsForbiddenAndKeepsReport()
+    {
+        await factory.EnsureTestUserAsync();
+        string otherId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var other = new ApplicationUser { UserName = "owner-delete@test.bg", FirstName = "Друг", LastName = "Човек" };
+            db.Users.Add(other);
+            await db.SaveChangesAsync();
+            otherId = other.Id;
+        }
+
+        int id = await AddReportAsync(otherId, "/uploads/reports/other-delete.jpg");
+        var client = factory.CreateClientWithRole(RoleNames.User);
+        string token = await GetAntiforgeryTokenAsync(client);
+
+        var response = await client.PostAsync(
+            $"/Reports/Delete/{id}",
+            new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.True(await ReportExistsAsync(id));
+    }
+
+    private async Task<int> AddShelterReportAsync(string imageUrl)
+    {
+        factory.Images.Saved.Add(imageUrl);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var report = new StrayReport
+        {
+            ReporterId = "test-user",
+            ImageUrl = imageUrl,
+            Latitude = 42.7,
+            Longitude = 23.3,
+            SpeciesId = SeedData.DogSpeciesId,
+            AssignedShelterId = SeedData.Shelters[0].Id,
+        };
+        db.StrayReports.Add(report);
+        await db.SaveChangesAsync();
+        return report.Id;
+    }
+
+    private static FormUrlEncodedContent AcceptForm(string token, int reportId, string? gender)
+    {
+        var fields = new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["FromReportId"] = reportId.ToString(),
+            ["Form.Name"] = "Рижко",
+            ["Form.SpeciesId"] = SeedData.DogSpeciesId.ToString(),
+            ["Form.Size"] = nameof(AnimalSize.Medium),
+            ["Form.AgeMode"] = "Unknown",
+            ["Form.PrimaryColor"] = nameof(AnimalColor.Ginger),
+            ["Form.Description"] = "Намерен до спирката, спокоен и дружелюбен.",
+            ["Form.Status"] = nameof(AnimalStatus.Available),
+        };
+
+        if (gender is not null)
+        {
+            fields["Form.Gender"] = gender;
+        }
+
+        return new FormUrlEncodedContent(fields);
+    }
+
+    [Fact]
+    public async Task AcceptIntoShelter_CreatesAnimalWithReportPhotoAndResolvesReport()
+    {
+        await factory.EnsureTestUserAsync();
+        int reportId = await AddShelterReportAsync("/uploads/reports/accept.jpg");
+        var client = factory.CreateClientWithRole(RoleNames.Administrator);
+
+        string html = await client.GetStringAsync($"/Animals/Create?fromReport={reportId}");
+        Assert.Contains($"От сигнал №{reportId}", WebUtility.HtmlDecode(html));
+        string token = Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+
+        var response = await client.PostAsync("/Animals/Create", AcceptForm(token, reportId, nameof(Gender.Male)));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        string location = response.Headers.Location!.ToString();
+        Assert.StartsWith("/Animals/Details/", location);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        int animalId = int.Parse(location.Split('/').Last());
+        var animal = await db.Animals.Include(a => a.Images).SingleAsync(a => a.Id == animalId);
+        Assert.Equal(SeedData.Shelters[0].Id, animal.ShelterId);
+        var image = Assert.Single(animal.Images);
+        Assert.True(image.IsMain);
+        Assert.NotEqual("/uploads/reports/accept.jpg", image.Url);
+        Assert.Equal(StrayReportStatus.Resolved, (await db.StrayReports.SingleAsync(r => r.Id == reportId)).Status);
+
+        // Сигналът е приключен: второ приемане не е възможно.
+        var again = await client.GetAsync($"/Animals/Create?fromReport={reportId}");
+        Assert.Equal(HttpStatusCode.Redirect, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task AcceptIntoShelter_WithoutGender_ShowsErrorAndKeepsReportOpen()
+    {
+        await factory.EnsureTestUserAsync();
+        int reportId = await AddShelterReportAsync("/uploads/reports/accept-no-gender.jpg");
+        var client = factory.CreateClientWithRole(RoleNames.Administrator);
+        string html = await client.GetStringAsync($"/Animals/Create?fromReport={reportId}");
+        string token = Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+
+        var response = await client.PostAsync("/Animals/Create", AcceptForm(token, reportId, gender: null));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Изберете пол.", WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Equal(StrayReportStatus.New, (await db.StrayReports.SingleAsync(r => r.Id == reportId)).Status);
     }
 }

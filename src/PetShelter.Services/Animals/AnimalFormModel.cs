@@ -39,11 +39,15 @@ public class AnimalFormModel
     [Display(Name = "Приют")]
     public int? ShelterId { get; set; }
 
+    /// <summary>Задължително поле. Null означава, че още не е избран пол.</summary>
+    [Required(ErrorMessage = "Изберете пол.")]
     [Display(Name = "Пол")]
-    public Gender Gender { get; set; } = Gender.Unknown;
+    public Gender? Gender { get; set; }
 
+    /// <summary>Задължително поле. Null означава, че още не е избран размер.</summary>
+    [Required(ErrorMessage = "Изберете размер.")]
     [Display(Name = "Размер")]
-    public AnimalSize Size { get; set; } = AnimalSize.Medium;
+    public AnimalSize? Size { get; set; }
 
     /// <summary>Как е известна възрастта: по оценка на ветеринар, точна дата или изобщо не.</summary>
     [Display(Name = "Възраст")]

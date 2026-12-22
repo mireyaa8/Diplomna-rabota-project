@@ -12,6 +12,10 @@
         var user = await UserManager.GetUserAsync(User);
         canManage = user?.ShelterId == Model.ShelterId;
     }
+
+    // Изтрива подателят (своя сигнал) или администраторът.
+    bool canDelete = Model.ReporterId == UserManager.GetUserId(User) || User.IsInRole(RoleNames.Administrator);
+    bool isOpen = Model.Status is StrayReportStatus.New or StrayReportStatus.InProgress;
 }
 
 <nav aria-label="Навигация" class="mb-3">
@@ -79,6 +83,20 @@
             <p class="text-pre-line">@Model.Description</p>
         }
 
+        @if (canManage && isOpen)
+        {
+            <div class="form-card rounded-4 p-3 mt-4">
+                <div class="fw-semibold mb-1">Животното е прието в приюта?</div>
+                <p class="small text-muted mb-2">
+                    Създайте му профил от този сигнал. То ще се появи най-отгоре в каталога за осиновяване,
+                    а сигналът ще стане „Решен“.
+                </p>
+                <a asp-controller="Animals" asp-action="Create" asp-route-fromReport="@Model.Id" class="btn btn-accent">
+                    <i class="bi bi-house-add" aria-hidden="true"></i> Приеми в приюта
+                </a>
+            </div>
+        }
+
         @if (canManage)
         {
             <form method="post" asp-controller="MyShelter" asp-action="ChangeReportStatus" asp-route-id="@Model.Id"
@@ -93,6 +111,17 @@
                     </select>
                     <button type="submit" class="btn btn-accent">Запази</button>
                 </div>
+                <div class="form-text">Смяната на статуса не добавя животното в каталога — за това е „Приеми в приюта“.</div>
+            </form>
+        }
+
+        @if (canDelete)
+        {
+            <form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="mt-4"
+                  data-confirm="Сигурни ли сте, че искате да изтриете сигнал №@Model.Id? Това не може да се отмени.">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash" aria-hidden="true"></i> Изтрий сигнала
+                </button>
             </form>
         }
     </div>
